@@ -15,7 +15,7 @@
 | Màu, bóng (dùng chung với Docs) | `src/styles/tokens.css` |
 | Bố cục và component trang chủ | `src/styles/home.css` |
 | Menu mobile, "Xem thêm", hiện dần khi cuộn | `src/scripts/home-ui.ts` |
-| Ảnh đại diện | `src/assets/avatar.png` (bản `public/avatar.png` giữ cho URL cũ) |
+| Ảnh đại diện | `src/assets/toan_202612.jpg` (`public/avatar.png` là ảnh cũ, giữ cho URL cũ) |
 
 Trong thư mục này:
 
