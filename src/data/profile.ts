@@ -7,17 +7,20 @@ export const cvUrl = 'https://drive.google.com/file/d/1dxLly0TYVkqtq67Qh_lq0EdsL
 
 export const stats = [
 	{ value: '16', plus: true, unit: 'năm', label: 'kinh nghiệm' },
-	{ value: '4', unit: 'năm', label: 'AOSP & Embedded systems' },
-	{ value: '5', unit: 'năm', label: 'AI wearable @ Fossil' },
-	{ value: '7', unit: 'năm', label: 'Teaching @ HCMUT' },
-	{ value: 'Thạc sĩ', label: 'Cơ điện tử' },
+	{ value: '7', unit: 'năm', label: 'Teaching Automation System'},
+	{ value: '5', unit: 'năm', label: 'AI algorithm for wearable' },
+	{ value: '3', unit: 'năm', label: 'AOSP & Embedded systems' },
+	{ value: 'Master', label: 'Mechatronics' },
 ];
 
 // Thẻ "Từng làm việc tại". `logo` là tên file trong src/assets/logos/
 export const workplaces = [
-	{ logo: 'fossil', name: 'Fossil Group', role: 'Staff AI Algorithm Engineer · AI wearable', years: '5 năm (2018–2023)' },
-	{ logo: 'mijo', name: 'MIJO', role: 'Senior Software Engineer · Connected devices', years: '2 năm (2023–2025)' },
-	{ logo: 'hcmut', name: 'ĐH Bách Khoa TP.HCM', role: 'Giảng viên · Cơ điện tử', years: '7 năm' },
+
+	{ logo: 'hcmut', name: 'ĐH Bách Khoa TP.HCM', role: 'Giảng viên · Cơ điện tử', years: '7 năm (2010–2018)' },
+	{ logo: 'fossil', name: 'FOSSIL Group', role: 'Staff AI Algorithm Engineer · AI wearable', years: '5 năm (2018–2023)' },
+	{ logo: 'mijo', name: 'MIJO', role: 'Software/Firmware Developer', years: '2 năm (2023–2025)' },
+	{ logo: 't2d', name: 'T2D TECH', role: 'Senior Software/Firmware Developer', years: '1 năm (2025-2026)' },
+	{ logo: 'dqm', name: 'Đại Quang Minh - Thaco Group', role: 'E&M Quality Engineer and Database Specialist', years: '1 năm (2026-hiện tại)' },
 ] as const;
 
 export const expertise = [
@@ -140,7 +143,7 @@ export const skills = [
 
 export const education = [
 	{ degree: 'Thạc sĩ Cơ điện tử', grade: 'Xuất sắc', period: '2012 – 2013' },
-	{ degree: 'Kỹ sư Cơ khí', grade: 'Khá', period: '2005 – 2010' },
+	{ degree: 'Kỹ sư Cơ khí', grade: 'Giỏi', period: '2005 – 2010' },
 ];
 
 export const languages = [
