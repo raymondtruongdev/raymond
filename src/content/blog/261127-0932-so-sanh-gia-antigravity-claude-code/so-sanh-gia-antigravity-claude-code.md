@@ -9,7 +9,7 @@ Giá dưới đây lấy ngày **27/11/2026**, tính bằng USD, có thể chưa
 
 Hai bài giới thiệu: [Google Antigravity](/blog/google-antigravity/) và [Claude Code](/blog/claude-code/).
 
-![Biểu đồ so sánh giá gói cá nhân](/blog-images/price-compare.svg)
+![Biểu đồ so sánh giá gói cá nhân](./price-compare.svg)
 
 ## Gói cá nhân
 

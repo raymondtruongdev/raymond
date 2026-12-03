@@ -281,3 +281,21 @@
   }
 }
 
+
+/* Khung code (Expressive Code) lấy màu từ các biến này. Blog không nạp tokens.css nên khai báo ở đây, luôn tối. */
+:root {
+  --code-bg: #0f1218;
+  --code-head: #151922;
+  --code-border: #1f2430;
+}
+.prose .expressive-code pre {
+  margin: 0;
+  padding: 0;
+  background: var(--code-bg);
+}
+.prose .expressive-code {
+  margin: 1.5rem 0;
+}
+.prose .expressive-code pre code {
+  padding: 0.9rem 0;
+}

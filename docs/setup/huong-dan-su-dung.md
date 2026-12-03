@@ -29,7 +29,15 @@ Giao diện dùng [Tailwind CSS](https://tailwindcss.com), phỏng theo theme [A
 
 ## Viết bài blog
 
-Tạo `src/content/blog/ten-bai.md`, bài sẽ có địa chỉ `/blog/ten-bai/`:
+Mỗi bài là một thư mục, chữ và hình nằm chung:
+
+```
+src/content/blog/261203-1442-ten-bai/
+├── ten-bai.md
+└── hinh.svg
+```
+
+Tiền tố là thời gian tạo bài (`YYMMDD-HHMM`) để thư mục tự xếp theo thứ tự. Bài sẽ có địa chỉ `/blog/ten-bai/`, không kèm tiền tố; hai bài không được trùng phần `ten-bai`. Mỗi thư mục chỉ có một file `.md`, tên giống thư mục nhưng bỏ tiền tố. Thứ tự trên web vẫn theo `pubDate`. Xoá bài thì xoá cả thư mục. Nội dung `ten-bai.md`:
 
 ```md
 ---
@@ -40,7 +48,11 @@ category: 'Embedded'
 ---
 
 Nội dung bài viết.
+
+![Mô tả hình](./hinh.svg)
 ```
+
+Hình gọi bằng đường dẫn tương đối `./`. Gõ sai tên thì build báo lỗi.
 
 ## Viết Docs
 

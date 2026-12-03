@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24.0 -24.0 748.0 328.0" role="img" aria-label="Biểu đồ: tỷ lệ làm đạt sau 3 lần thử 79,1% với Blender và 95,5% với Forma; token trung bình 294.661 so với 84.551"><rect x="-24.0" y="-24.0" width="748.0" height="328.0" rx="16" fill="#121826"/>
+      <g font-family="Inter,system-ui,sans-serif" font-size="14">
+        <!-- Pass rate -->
+        <text x="0" y="20" fill="#93a0b8" font-size="12.5" letter-spacing=".05em">TỶ LỆ LÀM ĐẠT SAU 3 LẦN THỬ</text>
+        <text x="0" y="58" fill="#e6ebf5">Blender</text>
+        <rect x="100" y="42" width="500" height="24" rx="6" fill="#1b2233"/>
+        <rect x="100" y="42" width="395.5" height="24" rx="6" fill="#7c8598"/>
+        <text x="505" y="59" fill="#e6ebf5" font-weight="600">79,1%</text>
+        <text x="0" y="96" fill="#e6ebf5">Forma</text>
+        <rect x="100" y="80" width="500" height="24" rx="6" fill="#1b2233"/>
+        <rect x="100" y="80" width="477.5" height="24" rx="6" fill="#ff8a3d"/>
+        <text x="610" y="97" fill="#ff8a3d" font-weight="600">95,5%</text>
+        <!-- tokens -->
+        <text x="0" y="160" fill="#93a0b8" font-size="12.5" letter-spacing=".05em">TỔNG TOKEN MODEL VIẾT RA (TRUNG BÌNH 12 MODEL)</text>
+        <text x="0" y="198" fill="#e6ebf5">Blender</text>
+        <rect x="100" y="182" width="500" height="24" rx="6" fill="#7c8598"/>
+        <text x="610" y="199" fill="#e6ebf5" font-weight="600">294.661</text>
+        <text x="0" y="236" fill="#e6ebf5">Forma</text>
+        <rect x="100" y="220" width="143.5" height="24" rx="6" fill="#4fd1c5"/>
+        <text x="253" y="237" fill="#4fd1c5" font-weight="600">84.551 · ít hơn ~3,5×</text>
+      </g>
+    </svg>

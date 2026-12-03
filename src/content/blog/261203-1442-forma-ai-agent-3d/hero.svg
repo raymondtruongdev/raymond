@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24.0 -24.0 468.0 408.0" role="img" aria-label="Minh họa tấm mặt bích 3D có lỗ khoét"><rect x="-24.0" y="-24.0" width="468.0" height="408.0" rx="16" fill="#121826"/>
+      <defs>
+        <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb6d8"/><stop offset="1" stop-color="#7d97bd"/></linearGradient>
+        <linearGradient id="left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7397"/><stop offset="1" stop-color="#435673"/></linearGradient>
+        <linearGradient id="right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d7d"/><stop offset="1" stop-color="#33435c"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="210" cy="250" rx="190" ry="70" fill="url(#glow)"/>
+      <!-- grid -->
+      <g stroke="#263046" stroke-width="1" opacity=".7">
+        <path d="M30 250 L210 340 L390 250"/><path d="M60 235 L210 310 L360 235"/><path d="M90 220 L210 280 L330 220"/>
+      </g>
+      <!-- plate: top face diamond -->
+      <g transform="translate(0,-10)">
+        <polygon points="210,110 370,190 210,270 50,190" fill="url(#top)" stroke="#c9d7ee" stroke-width="1.2"/>
+        <polygon points="50,190 210,270 210,296 50,216" fill="url(#left)"/>
+        <polygon points="210,270 370,190 370,216 210,296" fill="url(#right)"/>
+        <!-- center hole -->
+        <ellipse cx="210" cy="190" rx="46" ry="23" fill="#1a2233"/>
+        <path d="M164 190 A46 23 0 0 0 256 190 L256 198 A46 23 0 0 1 164 198Z" fill="#0e1420" opacity=".7"/>
+        <!-- corner holes -->
+        <g fill="#1a2233">
+          <ellipse cx="128" cy="170" rx="13" ry="6.5"/><ellipse cx="170" cy="230" rx="13" ry="6.5"/>
+          <ellipse cx="250" cy="150" rx="13" ry="6.5"/><ellipse cx="292" cy="210" rx="13" ry="6.5"/>
+        </g>
+        <!-- highlight edge -->
+        <polyline points="50,190 210,110 370,190" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+      </g>
+      <!-- floating op labels -->
+      <g font-family="JetBrains Mono,Menlo,monospace" font-size="13">
+        <g transform="translate(10,40)"><rect width="112" height="28" rx="8" fill="#18202f" stroke="#ff8a3d"/><text x="12" y="19" fill="#ff8a3d">box(4,2,.4)</text></g>
+        <g transform="translate(150,18)"><rect width="78" height="28" rx="8" fill="#18202f" stroke="#4fd1c5"/><text x="12" y="19" fill="#4fd1c5">| mat()</text></g>
+        <g transform="translate(256,40)"><rect width="158" height="28" rx="8" fill="#18202f" stroke="#6ea8ff"/><text x="12" y="19" fill="#6ea8ff">| cut(cyl(.5,1))</text></g>
+      </g>
+      <g stroke="#3a4762" stroke-dasharray="3 4" fill="none">
+        <path d="M64 68 C80 110 110 140 128 160"/><path d="M190 46 C195 80 205 110 210 130"/><path d="M336 68 C320 110 270 150 236 175"/>
+      </g>
+    </svg>

@@ -7,7 +7,7 @@ category: 'AI Tools'
 
 Nhiều người gọi là "Gemini Antigravity", nhưng tên chính thức là **Google Antigravity**. Google mô tả đây là nền tảng phát triển theo hướng agent: bạn giao việc, các agent lập kế hoạch và thực hiện.
 
-![Sơ đồ các thành phần của Google Antigravity](/blog-images/antigravity-surfaces.svg)
+![Sơ đồ các thành phần của Google Antigravity](./antigravity-surfaces.svg)
 
 ## Dùng ở đâu
 

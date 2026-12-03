@@ -7,7 +7,7 @@ category: 'AI Tools'
 
 **Claude Code** là công cụ lập trình theo hướng agent của Anthropic. Nó đọc codebase, sửa file, chạy lệnh và làm việc cùng các công cụ phát triển bạn đang dùng.
 
-![Vòng làm việc của Claude Code](/blog-images/claude-code-loop.svg)
+![Vòng làm việc của Claude Code](./claude-code-loop.svg)
 
 ## Dùng ở đâu
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24.0 -24.0 748.0 238.0" role="img" aria-label="So sánh dung lượng cài đặt: Blender 953 MB, Forma 1,7 MB"><rect x="-24.0" y="-24.0" width="748.0" height="238.0" rx="16" fill="#121826"/>
+      <g font-family="Inter,system-ui,sans-serif" font-size="14">
+        <text x="0" y="22" fill="#93a0b8" font-size="12.5" letter-spacing=".05em">DUNG LƯỢNG CÀI ĐẶT (MB)</text>
+        <text x="0" y="68" fill="#e6ebf5">Blender</text>
+        <rect x="100" y="50" width="520" height="28" rx="6" fill="#7c8598"/>
+        <text x="630" y="69" fill="#e6ebf5" font-weight="600">953</text>
+        <text x="0" y="118" fill="#e6ebf5">Forma</text>
+        <rect x="100" y="100" width="3" height="28" rx="1.5" fill="#ff8a3d"/>
+        <text x="112" y="119" fill="#ff8a3d" font-weight="600">1,7</text>
+        <text x="0" y="168" fill="#93a0b8" font-size="13">Bộ nhớ khi chạy: Blender 223 MB, Forma khoảng 6 đến 14 MB. Khởi động + xuất GLB: 1.306,8 ms so với 16,9 ms.</text>
+      </g>
+    </svg>
