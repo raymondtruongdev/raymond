@@ -10,7 +10,9 @@ Muốn một AI Agent dựng vật thể 3D, cách phổ biến hiện nay là c
 
 **Forma** là một công cụ mã nguồn mở viết bằng Rust, làm đúng phần việc đó gọn hơn nhiều. Nó là một "engine" dựng mô hình 3D không giao diện, dành riêng cho agent, có ba dạng: dòng lệnh (CLI), thư viện WASM và MCP server.
 
-![Minh họa tấm mặt bích 3D có lỗ khoét, dựng từ các lệnh box, mat, cut](./hero.svg)
+![Ảnh tổng quan của Forma: so với Blender và 6 mô hình do Forma tự vẽ](./repo-tong-quan.png)
+
+*Nguồn: [README của Forma](https://github.com/wrong-nebula/forma). Ảnh ghi bản cài 1,2 MB, còn phần chữ của README ghi khoảng 1,7 MB.*
 
 **Tóm tắt nhanh:**
 
@@ -54,6 +56,10 @@ Bản cài Forma khoảng **1,7 MB** (bản WASM khoảng 0,8 MB). Blender cần
 Nhóm phát triển thử với **12 model AI từ 10 hãng** trên 6 bài dựng hình (tấm mặt bích, ống chữ T, hộp bo cạnh, đai ốc lục giác, cốc, bát có chân). Mỗi model được thử tối đa 3 lần cho mỗi bài.
 
 ![Biểu đồ: tỷ lệ làm đạt 79,1% với Blender và 95,5% với Forma; token 294.661 so với 84.551](./ty-le-va-token.svg)
+
+![Kết quả của 12 model: độ khớp hình khối (IoU) và mức tiết kiệm token](./repo-benchmark.png)
+
+*Nguồn: [README của Forma](https://github.com/wrong-nebula/forma). Hai cột là độ khớp hình khối trung bình (IoU), càng gần 1 càng đúng.*
 
 Với riêng một model, mức tiết kiệm token lên tới 15,5 lần. Lý do khá dễ hiểu: script Forma ngắn. Trung vị độ dài code là **115 token**, trong khi script Blender tương đương cần **644 token**. Code ngắn thì ít chỗ để sai, và mỗi lần sửa lỗi cũng rẻ hơn.
 
@@ -100,9 +106,9 @@ Dự án còn kèm sẵn `SKILL.md`, `AGENTS.md`, `llms.txt` và một ngữ ph�
 
 Agent không có mắt, nhưng có thể "nhìn" mô hình qua ảnh. Forma tự vẽ một ảnh PNG gồm 4 góc nhìn: **chính diện, bên phải, từ trên, góc nghiêng**, chỉ bằng CPU, mất khoảng 4 ms, mỗi ảnh khoảng 20 đến 75 KB. Model đa phương thức xem ảnh đó để tự kiểm tra và sửa.
 
-![Minh họa bố cục ảnh xem trước 4 góc: Front, Right, Top, Iso](./xem-truoc-4-goc.svg)
+![Ảnh xem trước 4 góc do Forma xuất: chính diện, bên phải, từ trên, góc nghiêng](./repo-4-goc.png)
 
-*Hình vẽ lại để minh họa bố cục, không phải ảnh xuất thật từ Forma.*
+*Nguồn: [README của Forma](https://github.com/wrong-nebula/forma).*
 
 Ngoài ảnh PNG, lệnh `forma draw` xuất một bản vẽ kỹ thuật dạng SVG có ghi kích thước, hợp để người kiểm tra lại nhanh.
 
@@ -120,4 +126,4 @@ Nếu bạn đang cho agent điều khiển Blender chỉ để dựng vài chi 
 
 Mã nguồn: [github.com/wrong-nebula/forma](https://github.com/wrong-nebula/forma)
 
-*Bài viết tổng hợp từ README của dự án Forma. Các hình minh họa được vẽ lại để giải thích, không phải ảnh chụp từ công cụ.*
+*Bài viết tổng hợp từ README của dự án [Forma](https://github.com/wrong-nebula/forma) (GPL-3.0). Ảnh chụp màn hình trong bài lấy từ repo của dự án; các sơ đồ và biểu đồ còn lại được vẽ lại để giải thích.*
