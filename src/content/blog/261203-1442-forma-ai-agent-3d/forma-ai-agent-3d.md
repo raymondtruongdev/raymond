@@ -3,6 +3,7 @@ title: "Forma: dựng mô hình 3D cho AI Agent, thay Blender chạy ngầm, n�
 description: "Forma là công cụ mã nguồn mở viết bằng Rust giúp AI Agent dựng mô hình 3D bằng vài dòng lệnh. Bản cài 1,7 MB, tỷ lệ làm đạt 95,5% so với 79,1% khi dùng Blender."
 pubDate: 2026-12-03
 category: 'AI Tools'
+cover: ./cover.svg
 ---
 
 Muốn một AI Agent dựng vật thể 3D, cách phổ biến hiện nay là cho nó điều khiển **Blender chạy ngầm** (headless) bằng script Python `bpy`. Cách này chạy được, nhưng nặng: bản cài gần 1 GB, khởi động chậm, và model phải viết rất nhiều code Python dài dòng, dễ sai.

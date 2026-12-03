@@ -45,12 +45,15 @@ title: 'Tiêu đề'
 description: 'Mô tả ngắn'
 pubDate: 2026-11-26
 category: 'Embedded'
+cover: ./cover.svg
 ---
 
 Nội dung bài viết.
 
 ![Mô tả hình](./hinh.svg)
 ```
+
+`cover` là ảnh bìa tỉ lệ 16:10, bỏ trống được. `category` tự thành nút lọc ở trang chủ và trang Blog.
 
 Hình gọi bằng đường dẫn tương đối `./`. Gõ sai tên thì build báo lỗi.
 

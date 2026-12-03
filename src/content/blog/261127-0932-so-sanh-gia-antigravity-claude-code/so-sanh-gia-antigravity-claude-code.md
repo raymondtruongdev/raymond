@@ -3,6 +3,7 @@ title: 'Antigravity và Claude Code: so sánh giá'
 description: 'Giá các gói tại ngày 27/11/2026 và cách chọn.'
 pubDate: 2026-11-27
 category: 'AI Tools'
+cover: ./cover.svg
 ---
 
 Giá dưới đây lấy ngày **27/11/2026**, tính bằng USD, có thể chưa gồm thuế. Giá thay đổi thường xuyên và có thể khác theo quốc gia, nên hãy kiểm tra lại trước khi mua.

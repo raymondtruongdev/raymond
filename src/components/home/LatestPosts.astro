@@ -1,9 +1,7 @@
 ---
-import { formatDate, getPosts } from '../../lib/posts';
 import { url } from '../../lib/url';
+import PostList from '../PostList.astro';
 import Icon from './Icon.astro';
-
-const posts = (await getPosts()).slice(0, 3);
 ---
 
 <section class="section" id="blog" aria-labelledby="h-blog">
@@ -14,21 +12,7 @@ const posts = (await getPosts()).slice(0, 3);
 		</div>
 		<a class="link-more" href={url('blog/')}>Xem tất cả <Icon name="arrow" /></a>
 	</div>
-	<div class="posts">
-		{
-			posts.map((post) => (
-				<a class="post reveal" href={url(`blog/${post.id}/`)}>
-					<div class="post-meta">
-						<span class="post-tag">{post.data.category}</span>
-						<time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatDate(post.data.pubDate)}</time>
-					</div>
-					<h3>{post.data.title}</h3>
-					<p>{post.data.description}</p>
-					<span class="read">
-						Đọc tiếp <Icon name="arrow" />
-					</span>
-				</a>
-			))
-		}
+	<div class="reveal">
+		<PostList limit={8} />
 	</div>
 </section>

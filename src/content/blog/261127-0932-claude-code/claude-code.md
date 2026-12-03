@@ -3,6 +3,7 @@ title: 'Giới thiệu Claude Code'
 description: 'Công cụ lập trình theo hướng agent của Anthropic: làm được gì, cài thế nào.'
 pubDate: 2026-11-27
 category: 'AI Tools'
+cover: ./cover.svg
 ---
 
 **Claude Code** là công cụ lập trình theo hướng agent của Anthropic. Nó đọc codebase, sửa file, chạy lệnh và làm việc cùng các công cụ phát triển bạn đang dùng.

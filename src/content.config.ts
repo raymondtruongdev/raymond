@@ -11,11 +11,13 @@ const blog = defineCollection({
 		// Mỗi bài một thư mục `YYMMDD-HHMM-ten-bai/ten-bai.md`. Địa chỉ lấy theo tên thư mục, bỏ tiền tố thời gian.
 		generateId: ({ entry }) => entry.split('/')[0].replace(/\.md$/, '').replace(/^\d{6}-\d{4}-/, ''),
 	}),
-	schema: z.object({
+	schema: ({ image }) => z.object({
 		title: z.string(),
 		description: z.string(),
 		pubDate: z.coerce.date(),
 		category: z.string().default('Chung'),
+		// Ảnh bìa trong thư mục bài, tỉ lệ 16:10
+		cover: image().optional(),
 	}),
 });
 

@@ -3,6 +3,7 @@ title: 'Giới thiệu Google Antigravity'
 description: 'Nền tảng lập trình theo hướng agent của Google: có gì, cài thế nào.'
 pubDate: 2026-11-27
 category: 'AI Tools'
+cover: ./cover.svg
 ---
 
 Nhiều người gọi là "Gemini Antigravity", nhưng tên chính thức là **Google Antigravity**. Google mô tả đây là nền tảng phát triển theo hướng agent: bạn giao việc, các agent lập kế hoạch và thực hiện.

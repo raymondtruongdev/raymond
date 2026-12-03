@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Tấm mặt bích 3D" font-family="Menlo, Consolas, monospace">
+<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#5a3b30"/><stop offset="1" stop-color="#171318"/></radialGradient></defs>
+<rect width="400" height="250" fill="url(#g)"/>
+<path d="M0 200 200 130 400 200 400 232 200 165 0 232Z" fill="#000" opacity=".7"/>
+<path d="M92 122 200 176 308 122 308 138 200 194 92 138Z" fill="#4d5d7d"/>
+<path d="M92 122 200 74 308 122 200 176Z" fill="#a9b9d8"/>
+<ellipse cx="200" cy="124" rx="31" ry="16" fill="#151a26"/>
+<g fill="#151a26"><ellipse cx="146" cy="122" rx="9" ry="5"/><ellipse cx="254" cy="122" rx="9" ry="5"/><ellipse cx="200" cy="96" rx="9" ry="5"/><ellipse cx="200" cy="152" rx="9" ry="5"/></g>
+<rect x="266" y="46" width="122" height="30" rx="7" fill="none" stroke="#7aa7ff"/><text x="280" y="66" font-size="14" fill="#9cc0ff">| cut(cyl)</text>
+</svg>
