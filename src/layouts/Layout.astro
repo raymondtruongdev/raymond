@@ -10,6 +10,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
 import Brand from '../components/Brand.astro';
+import { github } from '../data/profile';
 import { url } from '../lib/url';
 
 interface Props {
@@ -86,11 +87,15 @@ const round = 'border-border flex size-11 cursor-pointer items-center justify-ce
 			<slot />
 		</main>
 
-		<footer class="mt-16 rounded-t-3xl bg-gradient-to-tr from-gray-100 to-gray-200 dark:from-gray-900 dark:to-transparent">
-			<div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-10 sm:px-8">
-				<Brand />
-				<p class="text-muted-foreground">© {new Date().getFullYear()} Raymond Truong</p>
-				<a href="https://github.com/raymondtruongdev" class="hover:text-primary font-medium">GitHub</a>
+		<footer class="border-border mt-16 border-t">
+			<div class="text-muted-foreground mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 pt-7 pb-10 text-sm sm:flex-row sm:items-center sm:px-8">
+				<p>© {new Date().getFullYear()} Raymond Truong</p>
+				<nav class="flex flex-wrap gap-x-5 gap-y-1" aria-label="Chân trang">
+					<a href={url('blog/')} class="hover:text-foreground">Blog</a>
+					<a href={url('docs/')} class="hover:text-foreground">Docs</a>
+					<a href={github} target="_blank" rel="noopener" class="hover:text-foreground">GitHub</a>
+					<a href="#top" class="hover:text-foreground">Lên đầu trang</a>
+				</nav>
 			</div>
 		</footer>
 
