@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Agent tra cứu hướng dẫn web hiện đại trước khi viết code" font-family="Menlo, Consolas, monospace">
+<rect width="400" height="250" fill="#f5f5f5"/>
+<g fill="#dcdcdc"><circle cx="40" cy="40" r="1"/><circle cx="120" cy="40" r="1"/><circle cx="200" cy="40" r="1"/><circle cx="280" cy="40" r="1"/><circle cx="360" cy="40" r="1"/><circle cx="40" cy="210" r="1"/><circle cx="120" cy="210" r="1"/><circle cx="200" cy="210" r="1"/><circle cx="280" cy="210" r="1"/><circle cx="360" cy="210" r="1"/></g>
+<g stroke="#4f5d75" stroke-width="1.5" fill="none"><path d="M120 126h28"/><path d="M252 126h28"/></g>
+<path d="M156 126l-8-4v8zM288 126l-8-4v8z" fill="#4f5d75"/>
+<rect x="32" y="104" width="88" height="44" rx="6" fill="#e5e6ea" stroke="#4f5d75"/>
+<rect x="156" y="98" width="96" height="56" rx="6" fill="#e5f3ee" stroke="#1f8a65" stroke-width="1.5"/>
+<rect x="288" y="104" width="80" height="44" rx="6" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<g fill="#2d3142" font-size="12" text-anchor="middle"><text x="76" y="130">Agent</text><text x="204" y="122">search</text><text x="204" y="138">retrieve</text><text x="328" y="130">Code mới</text></g>
+<text x="32" y="36" font-size="13" fill="#1f8a65">modern-web-guidance</text>
+<text x="32" y="228" font-size="11" fill="#4f5d75">280 tính năng · 210 tình huống</text>
+</svg>
