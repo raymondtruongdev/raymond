@@ -3,7 +3,10 @@ import { url } from '../../lib/url';
 import ThemeSelect from '../docs/ThemeSelect.astro';
 import Icon from './Icon.astro';
 
+// Cùng thứ tự với menu Blog
 const links = [
+	{ title: 'Trang chủ', href: '#top' },
+	{ title: 'Lĩnh vực', href: '#chuyen-mon' },
 	{ title: 'Giới thiệu', href: '#gioi-thieu' },
 	{ title: 'Kinh nghiệm', href: '#kinh-nghiem' },
 	{ title: 'Blog', href: '#blog' },
@@ -18,7 +21,7 @@ const links = [
 			Raymond
 		</a>
 		<nav class="nav" aria-label="Chính">
-			{links.map((link) => <a href={link.href}>{link.title}</a>)}
+			{links.map((link) => <a href={link.href} data-spy={link.href.startsWith('#') ? link.href.slice(1) : undefined}>{link.title}</a>)}
 		</nav>
 		<div class="header-right">
 			<ThemeSelect />
@@ -35,7 +38,7 @@ const links = [
 	<nav aria-label="Di động">
 		{
 			links.map((link) => (
-				<a href={link.href}>
+				<a href={link.href} data-spy={link.href.startsWith('#') ? link.href.slice(1) : undefined}>
 					{link.title} <Icon name="chev-r" size={18} />
 				</a>
 			))
@@ -43,3 +46,25 @@ const links = [
 	</nav>
 	<a class="btn btn-primary" href="#lien-he">Liên hệ</a>
 </div>
+
+<script>
+	// Tô sáng mục menu ứng với phần đang xem trên trang chủ
+	const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+	const ids = [...new Set(navLinks.map((a) => a.dataset.spy!))].filter((id) => id !== 'top');
+	const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+	const OFFSET = 140;
+	const update = () => {
+		// Menu xếp khác thứ tự trên trang, nên chọn phần gần đỉnh nhất đã cuộn qua
+		const tops = sections.map((s) => ({ id: s.id, top: s.getBoundingClientRect().top })).sort((a, b) => a.top - b.top);
+		let current = 'top';
+		for (const t of tops) if (t.top <= OFFSET) current = t.id;
+		const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+		const last = tops[tops.length - 1];
+		if (atBottom && last && last.top < window.innerHeight) current = last.id;
+		navLinks.forEach((a) => (a.dataset.spy === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+	};
+	const io = new IntersectionObserver(update, { rootMargin: `-${OFFSET}px 0px 0px 0px` });
+	sections.forEach((s) => io.observe(s));
+	window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+	update();
+</script>

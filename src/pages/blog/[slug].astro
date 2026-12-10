@@ -9,19 +9,87 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <Layout title={`${post.data.title} | Raymond Truong`} description={post.data.description}>
-	<div class="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6">
-		<a href={url('blog/')} class="text-primary text-sm font-medium">← Blog</a>
-		<h1 class="text-4xl font-semibold">{post.data.title}</h1>
-		<p class="text-muted-foreground text-xl">{post.data.description}</p>
-		<p class="border-border text-muted-foreground border-b pb-6 text-sm">
-			{formatDate(post.data.pubDate)} · {post.data.category}
-		</p>
-		<article class="prose">
-			<Content />
-		</article>
+	<div class="mx-auto max-w-6xl gap-12 px-4 py-12 sm:px-6 xl:grid xl:grid-cols-[minmax(0,48rem)_16rem]">
+		<div class="min-w-0 space-y-6">
+			<a href={url('blog/')} class="text-primary text-sm font-medium">← Blog</a>
+			<h1 class="text-4xl font-semibold">{post.data.title}</h1>
+			<p class="text-muted-foreground text-xl">{post.data.description}</p>
+			<p class="border-border text-muted-foreground border-b pb-6 text-sm">
+				{formatDate(post.data.pubDate)} · {post.data.category}
+			</p>
+			<article class="prose">
+				<Content />
+			</article>
+		</div>
+		{
+			toc.length > 0 && (
+				<aside class="hidden xl:block">
+					<nav aria-label="Mục lục" class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto text-sm">
+						<p class="mb-3 font-semibold">Trên trang này</p>
+						<ul class="toc border-border space-y-1 border-l">
+							{toc.map((h) => (
+								<li>
+									<a
+										href={`#${h.slug}`}
+										data-toc-link
+										class={`toc-link -ml-px block rounded-r-md border-l-2 border-transparent py-1 pr-2 ${h.depth === 3 ? 'pl-7' : 'pl-3'}`}
+									>
+										{h.text}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				</aside>
+			)
+		}
 	</div>
 </Layout>
+
+<style>
+	.toc-link {
+		color: var(--muted-foreground);
+		transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+	}
+	.toc-link:hover {
+		color: var(--foreground);
+	}
+	.toc-link[aria-current='true'] {
+		color: #1d4ed8;
+		font-weight: 600;
+		border-left-color: #1d4ed8;
+		background: rgba(29, 78, 216, 0.08);
+	}
+	:global(.dark) .toc-link[aria-current='true'] {
+		color: #60a5fa;
+		border-left-color: #60a5fa;
+		background: rgba(59, 130, 246, 0.12);
+	}
+</style>
+
+<script>
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+	const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((el): el is HTMLElement => !!el);
+	const OFFSET = 120;
+	const setActive = (id: string) =>
+		links.forEach((a) => {
+			if (decodeURIComponent(a.hash.slice(1)) === id) a.setAttribute('aria-current', 'true');
+			else a.removeAttribute('aria-current');
+		});
+	const update = () => {
+		if (!targets.length) return;
+		const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+		let current = targets[0];
+		for (const t of targets) if (t.getBoundingClientRect().top <= OFFSET) current = t;
+		setActive((atBottom ? targets[targets.length - 1] : current).id);
+	};
+	const io = new IntersectionObserver(update, { rootMargin: `-${OFFSET}px 0px 0px 0px`, threshold: [0, 1] });
+	targets.forEach((t) => io.observe(t));
+	window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+	update();
+</script>

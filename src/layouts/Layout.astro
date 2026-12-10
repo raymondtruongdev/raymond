@@ -30,6 +30,10 @@ const navigation = [
 	{ title: 'Docs', href: url('docs/') },
 ];
 
+// Mục menu khớp với trang đang xem (Trang chủ chỉ khớp đúng "/")
+const path = Astro.url.pathname;
+const isActive = (href: string) => !href.includes('#') && (href === url() ? path === href : path.startsWith(href));
+
 const round = 'border-border flex size-11 cursor-pointer items-center justify-center rounded-full border';
 ---
 
@@ -60,8 +64,12 @@ const round = 'border-border flex size-11 cursor-pointer items-center justify-ce
 			<div class="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
 				<Brand />
 
-				<nav class="flex gap-6 text-lg max-lg:hidden">
-					{navigation.map((item) => <a href={item.href} class="hover:text-primary font-medium transition">{item.title}</a>)}
+				<nav class="site-nav flex gap-1 text-lg max-lg:hidden" aria-label="Chính">
+					{navigation.map((item) => (
+						<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class="nav-link rounded-full px-4 py-1.5 font-medium">
+							{item.title}
+						</a>
+					))}
 				</nav>
 
 				<div class="flex items-center gap-3">
@@ -75,7 +83,11 @@ const round = 'border-border flex size-11 cursor-pointer items-center justify-ce
 					<details class="lg:hidden">
 						<summary class={`${round} list-none`} aria-label="Menu">☰</summary>
 						<nav class="bg-popover border-border absolute inset-x-5 top-full mt-4 flex flex-col rounded-2xl border p-3 shadow-lg">
-							{navigation.map((item) => <a href={item.href} class="hover:bg-accent rounded-lg px-3 py-2 font-medium">{item.title}</a>)}
+							{navigation.map((item) => (
+								<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class="nav-link hover:bg-accent rounded-lg px-3 py-2 font-medium">
+									{item.title}
+								</a>
+							))}
 							<a href={url('#lien-he')} class="text-primary rounded-lg px-3 py-2 font-semibold">Liên hệ</a>
 						</nav>
 					</details>
@@ -98,6 +110,24 @@ const round = 'border-border flex size-11 cursor-pointer items-center justify-ce
 				</nav>
 			</div>
 		</footer>
+
+		<style>
+			.nav-link {
+				transition: color 150ms ease, background-color 150ms ease;
+			}
+			.nav-link:hover {
+				color: var(--primary);
+			}
+			.nav-link[aria-current='page'] {
+				color: #1d4ed8;
+				font-weight: 600;
+				background: rgba(29, 78, 216, 0.1);
+			}
+			:global(.dark) .nav-link[aria-current='page'] {
+				color: #60a5fa;
+				background: rgba(59, 130, 246, 0.14);
+			}
+		</style>
 
 		<script>
 			document.getElementById('theme-toggle')!.addEventListener('click', () => {
