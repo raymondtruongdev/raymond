@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import starlight from '@astrojs/starlight';
+import mdx from '@astrojs/mdx';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 
 // https://astro.build/config
@@ -97,6 +98,7 @@ export default defineConfig({
 				},
 			],
 		}),
+		mdx(),
 	],
 	vite: {
 		plugins: [tailwindcss()],

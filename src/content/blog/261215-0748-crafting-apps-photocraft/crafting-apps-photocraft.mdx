@@ -1,0 +1,192 @@
+---
+title: "PhotoCraft và bộ Crafting Apps: phần mềm sáng tạo mã nguồn mở viết bằng Rust"
+description: "PhotoCraft là trình sửa ảnh mã nguồn mở viết lại từ đầu bằng Rust, mở được file PSD thật. Nó thuộc bộ Crafting Apps của nhóm ArtCraft, gồm hơn 20 phần mềm thay thế cho các công cụ đồ họa, video, văn phòng và CAD."
+pubDate: 2026-12-15
+category: 'Open Source'
+cover: ./cover.jpg
+---
+
+import AppGrid from '../../../components/blog/AppGrid.astro';
+
+export const images = import.meta.glob('./*.{jpg,png}', { eager: true, import: 'default' });
+
+Phần mềm sáng tạo chuyên nghiệp thường đắt, đòi tài khoản và chạy dựa trên đám mây. **PhotoCraft** đi theo hướng ngược lại: trình sửa ảnh **mã nguồn mở**, viết lại từ đầu bằng **Rust**, chạy **offline**, và mở được **file PSD thật** của Photoshop.
+
+PhotoCraft không đứng một mình. Nó là ứng dụng nổi bật nhất trong bộ **Crafting Apps** của nhóm [ArtCraft](https://getartcraft.com/): hơn 20 phần mềm cho ảnh, vector, video, âm thanh, văn phòng và CAD, cùng chung một cách làm.
+
+**Tóm tắt nhanh:**
+
+- **PhotoCraft**: hơn 84 nghìn sao trên GitHub, 71 công cụ, 16 loại adjustment layer, đọc/ghi PSD và PSB.
+- Chạy trên **macOS, Windows, Linux, FreeBSD** và cả **trình duyệt** (WebAssembly).
+- Mọi thao tác là một lệnh, nên **AI agent điều khiển được** qua CLI hoặc MCP server.
+- Giấy phép **MIT hoặc Apache-2.0**. Trạng thái **early alpha**, chưa thay được Photoshop cho công việc chuyên nghiệp hằng ngày.
+
+![PhotoCraft sửa tranh Sóng lừng ngoài khơi Kanagawa với lớp chữ, đổ bóng và adjustment layer Curves](./repo-demo.jpg)
+
+*PhotoCraft với lớp chữ, đổ bóng và hai adjustment layer Vibrance, Curves. Ảnh: README của PhotoCraft, tranh của Hokusai thuộc phạm vi công cộng.*
+
+## 01. PhotoCraft làm được gì
+
+PhotoCraft là bản **viết lại kiểu clean-room**: nhóm tác giả chỉ dựa vào đặc tả công khai và hành vi quan sát được, không dùng mã, shader hay tài nguyên độc quyền. Menu, phím tắt và bảng công cụ được đặt đúng chỗ người quen Photoshop mong đợi, từ ⌘J đến ⇧⌘D.
+
+| Nhóm | Có gì |
+| --- | --- |
+| Adjustment layer | 16 loại: Curves, Levels, Vibrance, Hue/Saturation, Channel Mixer, Gradient Map, Color Lookup (.cube, .3dl, .look)... sửa lúc nào cũng được, ảnh gốc không đổi |
+| Layer style | Drop Shadow, Glow, Bevel & Emboss, Stroke, các loại Overlay, dùng được cả trên lớp chữ |
+| Vùng chọn | Marquee, Lasso, Magic Wand, cùng Quick Selection, Object Selection, Select Subject chạy ngay trên máy, không cần đám mây |
+| Chữ | Point text và paragraph text sửa trực tiếp trên ảnh, lớp chữ vẫn sửa được sau khi lưu PSD |
+| Vector | Shape layer, Pen, Curvature Pen, phép hợp/trừ/giao hình, vector mask |
+| Bộ lọc | Blur Gallery, Sharpen, Reduce Noise, Twirl, Oil Paint, Lens Flare..., xem trước trực tiếp; smart filter vẫn sửa được |
+| Màu | RGB, Grayscale, CMYK, Lab ở 8, 16 và 32 bit; quản lý màu ICC, soft proofing |
+| Cọ | Shape Dynamics, Scattering, Dual Brush, Wet Edges, nhận lực nhấn và độ nghiêng bút |
+
+![Adjustment layer Levels và Vibrance trên tranh Ấn tượng, mặt trời mọc, kèm bảng Histogram](./repo-adjustments.jpg)
+
+*Levels và Vibrance dạng adjustment layer, cùng bảng Histogram cập nhật trực tiếp. Ảnh: README của PhotoCraft.*
+
+### Định dạng file
+
+Ngoài **PSD/PSB**, PhotoCraft đọc được file của nhiều phần mềm khác: TIFF nhiều lớp, Paint.NET (PDN), OpenRaster (Krita, MyPaint, GIMP), GIMP XCF, Krita `.kra`, SVG, và cả file **Affinity** (chỉ đọc). Ảnh phẳng có PNG, JPEG, WebP, GIF, OpenEXR, HDR, ảnh HEIC từ iPhone (chỉ đọc).
+
+Về độ chính xác với PSD, nhóm tác giả công bố: mở rồi lưu lại **307 trên 309 file** trong bộ kiểm thử psd-tools vẫn hiển thị như cũ, và **116 trên 116 shape layer** trong bộ file của họ khớp từng điểm ảnh với Photoshop. Phần nào chưa hỗ trợ thì được giữ nguyên khi lưu thay vì bị xóa.
+
+![Vùng chọn hình elip biến thành mask để chỉ khuôn mặt giữ màu](./repo-masks.jpg)
+
+*Vùng chọn elip trở thành mask của lớp Hue/Saturation, chỉ khuôn mặt giữ màu. Ảnh: README của PhotoCraft.*
+
+## 02. Dành cho AI agent
+
+Mỗi mục menu, công cụ và hộp thoại đều gọi tới một lệnh trong cùng một danh sách **hơn 500 lệnh**. Giao diện, CLI, kênh điều khiển JSON và MCP server dùng chung các lệnh đó, nên thứ gì bạn bấm được thì script hoặc agent cũng làm được.
+
+```sh
+# Mở, sửa, lưu mà không cần mở giao diện
+photocraft-cli run wave.psd \
+  --cmd filter.sharpen.smartSharpen     --params '{"amount":80}' \
+  --cmd layer.newAdjustmentLayer.curves --params '{"points":[[0,0],[64,48],[192,212],[255,255]]}' \
+  --out wave-final.png
+
+# Áp một danh sách thao tác cho cả thư mục ảnh
+photocraft-cli batch --actions grade.json --in ./raw --out ./graded
+
+# Cho agent điều khiển qua MCP
+photocraft-cli mcp
+```
+
+Chính các ảnh chụp màn hình trong README của dự án cũng được tạo theo cách này: app tự render qua kênh điều khiển.
+
+## 03. Bên dưới
+
+- **Engine trước, giao diện sau:** mô hình tài liệu thuần dữ liệu và một engine lệnh, giao diện egui mỏng ở trên; chia thành 24 crate.
+- **Hai bộ dựng hình:** một chạy trên CPU làm chuẩn đối chiếu, một chạy trên GPU qua wgpu (Metal, Vulkan, DX12, WebGPU), hai bên được kiểm tra chéo với nhau.
+- **Tile copy-on-write** 256×256 giúp undo rẻ và mở được ảnh rất lớn.
+- **Không Electron, không web view:** app native, bộ lọc chạy đa luồng. Gaussian blur bán kính 180 trên ảnh 3,6 MP mất dưới một giây.
+- **Hơn 1.700 bài test**, gồm kiểm tra PSD lưu đi lưu lại và so sánh pixel với Photoshop.
+
+## 04. Cài đặt
+
+Cách dễ nhất là tải từ [trang PhotoCraft trên getartcraft.com](https://getartcraft.com/apps/photocraft). Muốn chọn đúng bản thì vào [GitHub Releases](https://github.com/storytold/photocraft/releases/latest):
+
+| Hệ điều hành | Bản cài |
+| --- | --- |
+| Windows | `.msi` hoặc bản portable, x64 và ARM64, có ký số |
+| macOS | `.dmg` universal (Apple silicon và Intel), đã ký và notarize; CLI tải riêng |
+| Linux | AppImage, Flatpak, `.deb`, `.rpm`, tarball; x86_64 và ARM64 |
+| FreeBSD | tarball cho FreeBSD 15.1 trở lên |
+| Web | file `.zip` tĩnh, tự host trên server bất kỳ |
+
+Build từ mã nguồn (cần Rust):
+
+```sh
+git clone https://github.com/storytold/photocraft
+cd photocraft
+cargo run --release -p photocraft -- image.psd
+```
+
+## 05. Bộ Crafting Apps
+
+Mọi ứng dụng trong bộ đều theo cùng nguyên tắc: viết lại từ đầu, thuần Rust, chạy native trên macOS, Windows, Linux, chạy được trong trình duyệt, và agent điều khiển được. Số sao tính đến ngày 15/12/2026; ảnh chụp màn hình lấy từ README của từng repo.
+
+Nếu muốn thử nhiều app, cài **ArtCraft Launcher** (thẻ cuối cùng) trước rồi chọn từ đó cho gọn.
+
+### Ảnh và đồ họa
+
+<AppGrid
+	images={images}
+	start={1}
+	apps={[
+		{ key: "photocraft", name: "Photo", kind: "Sửa ảnh", color: "#2f7bf5", desc: "Sửa ảnh nhiều lớp: mask, adjustment layer, layer style, chữ, vector; mở và lưu file PSD thật.", repo: "storytold/photocraft", stars: "84,5k", alt: "PhotoCraft với lớp chữ, đổ bóng và adjustment layer Curves", shot: "repo-demo.jpg" },
+		{ key: "lightcraft", name: "Light", kind: "Thư viện ảnh & RAW", color: "#d9a21b", desc: "Quản lý thư viện ảnh và xử lý ảnh RAW không phá hủy: chỉnh sáng, màu, hiệu ứng mà ảnh gốc giữ nguyên.", repo: "storytold/lightcraft", stars: "17k", alt: "LightCraft ở chế độ Edit với các bảng Light và Effects" },
+		{ key: "vectorcraft", name: "Vector", kind: "Minh họa vector", color: "#e8643c", desc: "Vẽ minh họa, poster vector với hiệu ứng sửa lại được bất cứ lúc nào, như Outer Glow trên chữ.", repo: "storytold/vectorcraft", stars: "12,6k", alt: "VectorCraft sửa poster Neon Drive với hiệu ứng Outer Glow" },
+		{ key: "texturecraft", name: "Texture", kind: "Vẽ texture 3D", color: "#b7742f", desc: "Vẽ texture trực tiếp lên mô hình 3D, khung 3D song song khung UV 2D, có layer stack như trình sửa ảnh.", repo: "storytold/texturecraft", stars: "0,9k", alt: "TextureCraft với khung 3D, khung UV và layer stack" },
+		{ key: "materialcraft", name: "Material", kind: "Vật liệu procedural", color: "#c2410c", desc: "Tạo vật liệu bằng đồ thị node, xem kết quả ngay trên khối 3D. Ví dụ: tường gạch, gỗ, dung nham.", repo: "storytold/materialcraft", stars: "0,6k", alt: "MaterialCraft với đồ thị node vật liệu gạch" },
+		{ key: "fontcraft", name: "Font", kind: "Quản lý font", color: "#64748b", desc: "Duyệt, so sánh và quản lý font dùng chung cho các app trong bộ. Repo mới mở, chưa có ảnh chụp.", repo: "storytold/fontcraft", stars: "mới", shot: false },
+	]}
+/>
+
+### Video, chuyển động và âm thanh
+
+<AppGrid
+	images={images}
+	start={7}
+	apps={[
+		{ key: "filmcraft", name: "Film", kind: "Dựng video", color: "#8b5cf6", desc: "Dựng video phi tuyến, chỉnh màu và âm thanh: timeline nhiều track, phụ đề, nhạc tự giảm khi có thoại.", repo: "storytold/filmcraft", stars: "19,9k", alt: "FilmCraft dựng phim tài liệu Apollo 11 ở workspace Color" },
+		{ key: "effectcraft", name: "Effect", kind: "Motion graphics & VFX", color: "#db2777", desc: "Chữ chuyển động, đồ họa động và kỹ xảo theo composition, chỉnh keyframe trên timeline.", repo: "storytold/effectcraft", stars: "9,9k", alt: "EffectCraft với composition mẫu và timeline nhiều lớp" },
+		{ key: "anicraft", name: "Ani", kind: "Hoạt hình vector 2D", color: "#ca8a04", desc: "Hoạt hình 2D theo khung hình, có tween giữa các keyframe và chỉnh đường cong easing.", repo: "storytold/anicraft", stars: "0,7k", alt: "AniCraft với cảnh hoàng hôn và timeline có tween" },
+		{ key: "soundcraft", name: "Sound", kind: "Thu âm & mix (DAW)", color: "#0d9488", desc: "Phòng thu số: thu âm, cắt ghép và mix nhiều track, có kênh aux cho reverb và kênh master.", repo: "storytold/soundcraft", stars: "4,8k", alt: "SoundCraft với phiên làm việc chín track" },
+		{ key: "loopcraft", name: "Loop", kind: "Làm beat", color: "#e11d48", desc: "Làm nhạc theo pattern: step sequencer gõ nhịp, playlist ghép pattern thành bài, bàn mixer.", repo: "storytold/loopcraft", stars: "0,2k", alt: "LoopCraft với playlist pattern, step sequencer và mixer" },
+	]}
+/>
+
+### Văn phòng và thiết kế giao diện
+
+<AppGrid
+	images={images}
+	start={12}
+	apps={[
+		{ key: "pdfcraft", name: "Pdf", kind: "Làm việc với PDF", color: "#dc2626", desc: "Đọc, sắp xếp, gộp, tách, ghi chú và bảo vệ PDF; có CLI chạy kịch bản xử lý hàng loạt.", repo: "storytold/pdfcraft", stars: "23,3k", alt: "PdfCraft với bảng công cụ và 20 bình luận" },
+		{ key: "wordcraft", name: "Word", kind: "Soạn thảo văn bản", color: "#2563eb", desc: "Soạn thảo với ribbon, bảng điều hướng theo tiêu đề và thư viện style xem trước trực tiếp.", repo: "storytold/wordcraft", stars: "19,3k", alt: "WordCraft với ribbon Home và bảng Navigation" },
+		{ key: "gridcraft", name: "Grid", kind: "Bảng tính", color: "#16a34a", desc: "Bảng tính có bộ lọc, hàng tổng, data bar, sparkline và biểu đồ, như dashboard doanh số theo quý.", repo: "storytold/gridcraft", stars: "8,2k", alt: "GridCraft với dashboard doanh số và biểu đồ" },
+		{ key: "deckcraft", name: "Deck", kind: "Trình chiếu", color: "#ea580c", desc: "Làm slide với ribbon, danh sách slide chia section, sơ đồ trên slide và ghi chú người trình bày.", repo: "storytold/deckcraft", stars: "5,2k", alt: "DeckCraft sửa slide có sơ đồ quy trình" },
+		{ key: "designcraft", name: "Design", kind: "Dàn trang & xuất bản", color: "#65a30d", desc: "Dàn trang tạp chí, sách, ấn phẩm in, với khung chữ nối nhau qua nhiều cột và đơn vị pica.", repo: "storytold/designcraft", stars: "5,6k", alt: "DesignCraft dàn trang đôi tạp chí ba cột" },
+		{ key: "figcraft", name: "Fig", kind: "Thiết kế giao diện", color: "#10b981", desc: "Thiết kế giao diện và prototype: auto layout, component, biến màu sáng/tối, xuất code React.", repo: "storytold/figcraft", stars: "6k", alt: "FigCraft thiết kế ứng dụng leo núi trên ba màn hình" },
+	]}
+/>
+
+### CAD và chế tạo
+
+<AppGrid
+	images={images}
+	start={18}
+	apps={[
+		{ key: "cadcraft", name: "CAD", kind: "Bản vẽ kỹ thuật 2D/3D", color: "#0891b2", desc: "Vẽ kỹ thuật với layer, kích thước, ghi chú, bảng thống kê và dòng lệnh, như mặt bằng căn hộ.", repo: "storytold/cadcraft", stars: "9k", alt: "CADCraft với mặt bằng căn hộ và kích thước" },
+		{ key: "solidcraft", name: "Solid", kind: "CAD 3D tham số", color: "#3b82f6", desc: "Dựng mô hình 3D theo tham số bằng sketch, Extrude, Hole, Fillet. App cộng đồng của Tangency Labs.", repo: "tangency-labs/solidcraft", stars: "21,6k", alt: "SolidCraft với tấm đế mẫu có trụ và lỗ" },
+		{ key: "stencilcraft", name: "Stencil", kind: "Khuôn cắt", color: "#7c3aed", desc: "Thiết kế khuôn cắt (stencil) để chuẩn bị cắt máy. Còn rất sớm, chưa sẵn sàng cho người dùng.", repo: "storytold/stencilcraft", stars: "0,1k", alt: "StencilCraft với mẫu stencil hoa lá" },
+	]}
+/>
+
+### Công cụ chung
+
+<AppGrid
+	images={images}
+	start={21}
+	apps={[
+		{ key: "craft-anything", name: "Craft ", kind: "Hiểu & tự làm phần mềm", color: "#059669", suffix: "Anything", desc: "Xem một website, app hay game hoạt động thế nào, rồi để AI dựng phiên bản của riêng bạn.", repo: "storytold/craft-anything", stars: "52,7k", alt: "Craft Anything với dự án website và bảng so sánh" },
+		{ key: "artcraft", name: "Art", kind: "Studio ảnh & video AI", color: "#f59e0b", desc: "Tạo ảnh và video bằng AI nhưng cho nghệ sĩ kiểm soát, ví dụ dựng tư thế nhân vật 3D rồi mới tạo ảnh.", repo: "storytold/artcraft", stars: "43,7k", alt: "ArtCraft dựng tư thế nhân vật 3D trước khi tạo ảnh" },
+		{ key: "craft-launcher", name: "ArtCraft ", kind: "Cài & cập nhật app", color: "#475569", suffix: "Launcher", desc: "Cài, cập nhật và mở mọi app trong bộ từ một chỗ. Ảnh là bản thiết kế mẫu trong README.", repo: "storytold/craft-launcher", stars: "6,1k", alt: "Bản thiết kế ArtCraft Launcher với các app dạng thẻ" },
+	]}
+/>
+
+## 06. Cần lưu ý
+
+- **Còn rất mới.** Phần lớn các repo chỉ mới được tạo từ tháng 9 đến tháng 11/2026. PhotoCraft tự nhận đang ở **early alpha**, WordCraft và GridCraft ở **alpha**, StencilCraft ghi rõ chưa sẵn sàng cho người dùng.
+- **Chưa thay được Photoshop.** README nói thẳng: thiếu tính năng AI tạo ảnh, còn thiếu 15 công cụ, kiểu chữ và quy trình chuyên nghiệp chưa sâu, chưa hỗ trợ plug-in. Mọi mục menu đã được nối với một lệnh, nhưng như vậy mới là "có nút", chưa chắc chạy đúng như Photoshop.
+- **Một số giới hạn nền tảng.** Trên Linux dùng Wayland, chưa kéo thả file vào cửa sổ được; HEIC chỉ đọc, AVIF chỉ ghi, chưa có JPEG XL.
+- **Không liên quan tới Adobe.** Đây là dự án độc lập; tên Photoshop chỉ được dùng để mô tả quy trình tương thích.
+
+## Tóm lại
+
+Bộ Crafting Apps là một nỗ lực lớn hiếm thấy: viết lại gần như cả bộ công cụ sáng tạo và văn phòng bằng Rust, mã nguồn mở, chạy offline, có sẵn cửa cho AI agent. Hiện tại chúng hợp để thử nghiệm, mở file PSD khi không có Photoshop, hoặc tự động hóa xử lý ảnh hàng loạt qua CLI. Dùng cho công việc chính thì nên chờ thêm vài bản nữa.
+
+Mã nguồn: [github.com/storytold/photocraft](https://github.com/storytold/photocraft) · Trang chủ: [getartcraft.com/apps](https://getartcraft.com/apps)
+
+*Bài viết tổng hợp từ README của PhotoCraft và các repo trong bộ Crafting Apps, số liệu tại ngày 15/12/2026. Ảnh chụp màn hình lấy từ README của PhotoCraft và từng repo trong bộ (MIT/Apache-2.0); các tác phẩm nghệ thuật trong ảnh PhotoCraft thuộc phạm vi công cộng. Ảnh bìa ghép từ ảnh chụp màn hình và icon của PhotoCraft.*

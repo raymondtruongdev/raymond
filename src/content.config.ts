@@ -6,10 +6,10 @@ import { docsSchema } from '@astrojs/starlight/schema';
 
 const blog = defineCollection({
 	loader: glob({
-		pattern: '**/*.md',
+		pattern: '**/*.{md,mdx}',
 		base: './src/content/blog',
 		// Mỗi bài một thư mục `YYMMDD-HHMM-ten-bai/ten-bai.md`. Địa chỉ lấy theo tên thư mục, bỏ tiền tố thời gian.
-		generateId: ({ entry }) => entry.split('/')[0].replace(/\.md$/, '').replace(/^\d{6}-\d{4}-/, ''),
+		generateId: ({ entry }) => entry.split('/')[0].replace(/\.mdx?$/, '').replace(/^\d{6}-\d{4}-/, ''),
 	}),
 	schema: ({ image }) => z.object({
 		title: z.string(),
