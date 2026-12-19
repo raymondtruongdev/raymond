@@ -218,13 +218,13 @@
     @apply text-foreground mt-12 mb-6 scroll-mt-23 text-4xl font-bold tracking-tight;
   }
   h2 {
-    @apply text-foreground mt-16 mb-4 scroll-mt-23 text-2xl font-semibold;
+    @apply text-foreground border-border mt-16 mb-5 scroll-mt-23 border-b pb-3 text-3xl font-bold tracking-tight;
   }
   h3 {
-    @apply text-foreground mb-4 scroll-mt-23 text-xl font-medium;
+    @apply text-foreground border-primary mt-10 mb-3 scroll-mt-23 border-l-4 pl-3 text-xl font-semibold;
   }
   h4 {
-    @apply text-foreground mt-6 mb-3 scroll-mt-23 text-xl font-semibold;
+    @apply text-foreground mt-6 mb-3 scroll-mt-23 text-lg font-semibold;
   }
   h5 {
     @apply text-foreground mt-4 mb-2 scroll-mt-23 text-lg font-medium;
