@@ -20,7 +20,17 @@ TailRemote giải quyết bằng cách chỉ làm đúng phần còn thiếu: m�
 
 ## 2. Cài đặt và dùng
 
-Có hai cách. Cách nhanh theo README là nhờ AI agent cài: đưa cho agent câu "Read https://tailremote.com/SKILL.md and install TailRemote on this machine". Cách truyền thống:
+Trước khi cài, hãy xem tổng quan hệ thống để biết mỗi phần mềm nằm ở đâu và làm gì:
+
+![Sơ đồ hệ thống: máy host cài TailRemote và Tailscale, máy xem chỉ cần Tailscale và trình duyệt, hai máy nối qua mạng riêng ảo Tailscale; không có máy chủ trung gian hay đám mây](./so-do.svg)
+
+| Cài | Trên máy nào | Để làm gì |
+| :--- | :--- | :--- |
+| **TailRemote** | Chỉ máy host (máy cần điều khiển) | Chụp màn hình, mã hóa video HEVC bằng phần cứng, mở một trang web tại cổng 7443 để trình duyệt xem |
+| **Tailscale** (cùng tài khoản) | Cả máy host và máy xem | Nối hai máy vào một mạng riêng ảo, mã hóa, không cần mở port hay chỉnh router |
+| **Trình duyệt** | Máy xem | Mở địa chỉ của máy host để xem và điều khiển, không cần cài viewer riêng |
+
+Có hai cách cài. Cách nhanh theo README là nhờ AI agent cài: đưa cho agent câu "Read https://tailremote.com/SKILL.md and install TailRemote on this machine". Cách truyền thống:
 
 | Nền tảng | Yêu cầu | Dung lượng |
 | :--- | :--- | :--- |
@@ -35,7 +45,7 @@ Phần còn lại là cấu hình Tailscale và tìm đúng địa chỉ để k
 1. Cài Tailscale và đăng nhập **cùng một tài khoản** (cùng tailnet) trên cả máy host lẫn máy dùng để xem. Điện thoại cũng phải bật Tailscale.
 2. Mở [trang DNS của Tailscale](https://login.tailscale.com/admin/dns), bật **MagicDNS**, sau đó cuộn xuống cuối trang (qua phần Search Domains) và bấm **Enable HTTPS** ở mục HTTPS Certificates. Nếu nút đang ghi *Disable HTTPS* thì đã bật sẵn.
 
-Khi bật HTTPS, tên máy và tên tailnet sẽ được ghi vào nhật ký chứng chỉ công khai. Người ngoài vẫn không vào được máy bạn, nhưng đừng đặt tên máy chứa tên thật hay tên công ty.
+Khi bật HTTPS, tên máy và tên tailnet (dạng `ten-may.tail-xxxxxx.ts.net`) sẽ được ghi vào nhật ký chứng chỉ công khai (Certificate Transparency), ai cũng tra cứu được. Đây chỉ là **lộ tên, không phải lộ quyền truy cập**: địa chỉ Tailscale là địa chỉ riêng, người ngoài vẫn không vào được máy bạn nếu chưa đăng nhập vào tailnet. Rủi ro còn lại nhỏ và gián tiếp: nếu tên máy chứa tên thật hay tên công ty (ví dụ `macbook-nguyen-van-a`), người khác biết được thông tin đó và có thể dùng để soạn lừa đảo nhắm đúng người. Vì vậy hãy đặt tên máy trung tính như `mac` hay `win`.
 
 Nếu bỏ qua bước HTTPS, TailRemote sẽ báo trạng thái *Action required* và dòng URL là `(unavailable)`. Bật HTTPS rồi `stop` và `start` lại host là xong.
 
@@ -183,6 +193,30 @@ Taildrop là tính năng của Tailscale chứ không phải của TailRemote, v
 
 - Đừng chia sẻ URL có `?token=`, và đừng mở cổng 7443 ra internet.
 - Theo `SKILL.md` của dự án, bản cài Windows được ký bằng tên một công ty khác với tên tác giả. Hãy chắc chắn bạn tải từ đúng trang Releases của repo trên GitHub.
+
+### 2.10. Gỡ cài đặt khi không dùng nữa
+
+Khi không dùng TailRemote nữa, bạn **không bắt buộc** phải xóa gì ở Tailscale. MagicDNS và HTTPS Certificates là thiết lập chung của cả tailnet, để nguyên thì không gây hại, nhất là khi bạn vẫn dùng Tailscale cho việc khác.
+
+**Gỡ TailRemote:**
+
+1. Tắt host trước khi gỡ:
+
+   ```sh frame="none"
+   tailremote stop
+   ```
+
+2. Gỡ ứng dụng. Trên Mac, kéo `TailRemote.app` ra khỏi Applications. Trên Windows, gỡ trong *Settings → Apps*; vì có dịch vụ (`service=installed`) nên hãy gỡ bằng trình gỡ cài đặt, không chỉ xóa thư mục.
+3. Trên Mac, vào *System Settings → Privacy & Security* và xóa TailRemote khỏi **Screen Recording** và **Accessibility**.
+4. Trên Windows, nếu lúc cài bạn đã cho phép qua Firewall thì kiểm tra và xóa luật đó. Nếu từng cài màn hình ảo (`vdd`) hoặc bật Remote Unlock, kiểm tra xem còn sót thành phần nào không.
+
+**Thiết lập Tailscale có thể dọn (không bắt buộc):**
+
+- **HTTPS Certificates:** vào lại [trang DNS](https://login.tailscale.com/admin/dns) và bấm **Disable HTTPS** để ngăn cấp chứng chỉ mới. Các tên đã ghi vào nhật ký chứng chỉ công khai thì **không xóa được**, kể cả khi tắt HTTPS. Điều này chỉ nghĩa là tên đó vẫn tra cứu được, không ảnh hưởng đến quyền truy cập vào máy bạn.
+- **Run unattended trên Windows:** nếu không cần Tailscale kết nối trước khi đăng nhập nữa thì tắt trong *Preferences*.
+- **Bỏ hẳn Tailscale:** gỡ app trên từng máy, rồi vào trang [Machines](https://login.tailscale.com/admin/machines) để xóa các máy khỏi tailnet.
+
+> **Lưu ý:** README của dự án không có hướng dẫn gỡ cài đặt. Các bước trên là cách gỡ thông thường của macOS và Windows, tôi chưa chạy thử. Tôi cũng chưa biết trình gỡ có xóa hết dữ liệu cấu hình của TailRemote hay không, bạn có thể tự kiểm tra thư mục cấu hình sau khi gỡ.
 
 ## 3. Bên trong hoạt động thế nào
 

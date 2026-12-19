@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="Sơ đồ: máy host cài TailRemote và Tailscale, máy xem chỉ cần Tailscale và trình duyệt. Hai máy nối vào mạng riêng ảo Tailscale, trình duyệt mở địa chỉ https của máy host để xem màn hình. Không có máy chủ trung gian hay đám mây." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f5d75"/></marker></defs>
+<rect width="760" height="350" rx="10" fill="#f5f5f5"/>
+<g fill="none" stroke="#9aa3b2" stroke-width="1.2"><rect x="20" y="24" width="250" height="196" rx="10"/><rect x="490" y="24" width="250" height="196" rx="10"/></g>
+<g fill="#4f5d75" font-size="12" font-weight="700" letter-spacing=".4"><text x="145" y="46">MÁY XEM (nhà, iPad, điện thoại)</text><text x="615" y="46">MÁY HOST (Mac, Windows, Omarchy)</text></g>
+<g stroke="#2d3142" stroke-width="1.2"><rect x="42" y="60" width="206" height="60" rx="8" fill="#fff"/><rect x="512" y="60" width="206" height="60" rx="8" fill="#fff"/><rect x="42" y="140" width="206" height="60" rx="8" fill="#e6efff"/><rect x="512" y="140" width="206" height="60" rx="8" fill="#e6efff"/></g>
+<g fill="#2d3142" font-size="15" font-weight="700"><text x="145" y="84">Trình duyệt</text><text x="615" y="84">TailRemote (host)</text><text x="145" y="164">Tailscale</text><text x="615" y="164">Tailscale</text></g>
+<g fill="#4f5d75" font-size="12"><text x="145" y="104">không cần cài thêm gì</text><text x="615" y="104">chụp màn hình, mã hóa HEVC</text><text x="145" y="184">đăng nhập tài khoản A</text><text x="615" y="184">đăng nhập cùng tài khoản A</text></g>
+<path d="M250 170H510" stroke="#4f5d75" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+<g font-size="12" fill="#2d3142"><text x="380" y="154" font-weight="700">1. Mạng riêng ảo Tailscale</text><text x="380" y="192">mã hóa, không mở port</text></g>
+<path d="M250 90H510" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a)" marker-start="url(#a)"/>
+<g font-size="12" fill="#2d3142"><text x="380" y="76" font-weight="700">2. Mở https://ten-may…ts.net:7443</text><text x="380" y="108">hình ảnh qua WebRTC ngang hàng</text></g>
+<rect x="260" y="262" width="240" height="48" rx="8" fill="#ececec" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="380" y="283" font-size="13" font-weight="700" fill="#7a8394">Máy chủ trung gian / đám mây</text><text x="380" y="300" font-size="12" fill="#7a8394">không cần, không có tài khoản riêng</text>
+<text x="380" y="336" font-size="12" fill="#4f5d75">Chỉ máy host cài TailRemote; máy xem chỉ cần Tailscale và một trình duyệt</text>
+</svg>
