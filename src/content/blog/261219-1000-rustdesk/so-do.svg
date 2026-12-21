@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="Sơ đồ: máy ở nhà và máy công ty đều cài Tailscale (cùng tài khoản) để nối vào một mạng riêng ảo, RustDesk chạy bên trên để điều khiển. Nếu không có Tailscale, RustDesk đi qua máy chủ trung gian." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="Sơ đồ: máy ở nhà và máy công ty đều cài Tailscale (cùng tài khoản) để nối vào một mạng riêng ảo, RustDesk chạy bên trên để điều khiển. Nếu không có Tailscale, RustDesk vẫn kết nối được qua máy chủ mặc định." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" text-anchor="middle">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f5d75"/></marker></defs>
 <rect width="760" height="350" rx="10" fill="#f5f5f5"/>
 <g fill="none" stroke="#9aa3b2" stroke-width="1.2"><rect x="20" y="24" width="250" height="196" rx="10"/><rect x="490" y="24" width="250" height="196" rx="10"/></g>
@@ -13,5 +13,5 @@
 <rect x="290" y="262" width="180" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="380" y="283" font-size="13" font-weight="700" fill="#2d3142">Máy chủ trung gian</text><text x="380" y="300" font-size="12" fill="#4f5d75">RustDesk (hbbs / hbbr)</text>
 <g fill="none" stroke="#9aa3b2" stroke-width="1.5" stroke-dasharray="6 5"><path d="M145 220V286H290" marker-end="url(#a)"/><path d="M470 286H615V222" marker-end="url(#a)"/></g>
-<text x="380" y="336" font-size="12" fill="#4f5d75">Nếu không có Tailscale: RustDesk vẫn kết nối được, nhưng đi qua máy chủ trung gian</text>
+<text x="380" y="336" font-size="12" fill="#4f5d75">Nếu không có Tailscale: RustDesk vẫn kết nối được qua máy chủ mặc định (thường nối thẳng, relay khi cần)</text>
 </svg>
