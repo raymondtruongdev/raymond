@@ -19,6 +19,7 @@ npm run dev       # mở http://localhost:4321/
 | `src/data/profile.ts`          | Kinh nghiệm, kỹ năng, học vấn         |
 | `src/pages/index.astro`        | Trang chủ (giới thiệu, liên hệ)       |
 | `src/content/blog/`            | Bài viết blog (Markdown)              |
+| `src/content/tool/`            | Bài giới thiệu công cụ (Markdown)     |
 | `src/layouts/Layout.astro`     | Header, menu, footer, nút sáng / tối  |
 | `src/styles/global.css`        | Bảng màu và kiểu chữ                  |
 | `public/`                      | Ảnh, file tĩnh                        |
@@ -56,6 +57,10 @@ Nội dung bài viết.
 `cover` là ảnh bìa tỉ lệ 16:10, bỏ trống được. `category` tự thành nút lọc ở trang chủ và trang Blog.
 
 Hình gọi bằng đường dẫn tương đối `./`. Gõ sai tên thì build báo lỗi.
+
+## Viết bài Tool
+
+Cách viết giống hệt bài blog, chỉ khác thư mục: `src/content/tool/261229-1700-ten-tool/ten-tool.md`. Bài tự hiện ở trang `/tool/`, có địa chỉ `/tool/ten-tool/`. Công cụ chạy ngay trên trang thì viết thành component và dùng bài `.mdx`.
 
 ## Viết Docs
 

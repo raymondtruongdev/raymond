@@ -4,10 +4,11 @@ import { z } from 'astro/zod';
 import { docsLoader } from '@astrojs/starlight/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
 
-const blog = defineCollection({
+// Blog và Tool cùng cấu trúc: mỗi mục một thư mục trong src/content/
+const posts = (dir: string) => defineCollection({
 	loader: glob({
 		pattern: '**/*.{md,mdx}',
-		base: './src/content/blog',
+		base: `./src/content/${dir}`,
 		// Mỗi bài một thư mục `YYMMDD-HHMM-ten-bai/ten-bai.md`. Địa chỉ lấy theo tên thư mục, bỏ tiền tố thời gian.
 		generateId: ({ entry }) => entry.split('/')[0].replace(/\.mdx?$/, '').replace(/^\d{6}-\d{4}-/, ''),
 	}),
@@ -23,4 +24,4 @@ const blog = defineCollection({
 
 const docs = defineCollection({ loader: docsLoader(), schema: docsSchema() });
 
-export const collections = { blog, docs };
+export const collections = { blog: posts('blog'), tool: posts('tool'), docs };

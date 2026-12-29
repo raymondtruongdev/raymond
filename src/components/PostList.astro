@@ -1,24 +1,27 @@
 ---
-// Danh sách bài dùng chung cho trang chủ và trang Blog: lọc theo chủ đề, đổi dạng lưới / danh sách.
+// Danh sách bài dùng chung cho trang chủ, trang Blog và trang Tool: lọc theo chủ đề, đổi dạng lưới / danh sách.
 import '@fontsource/be-vietnam-pro/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
-import { formatDate, getPosts, readingMinutes } from '../lib/posts';
+import { formatDate, getPosts, readingMinutes, type Section } from '../lib/posts';
 import { url } from '../lib/url';
 
 interface Props {
+	section: Section;
 	// Số bài hiện tối đa (sau khi lọc). Bỏ trống thì hiện hết.
 	limit?: number;
 }
 
-const { limit } = Astro.props;
-const posts = await getPosts();
+const { section, limit } = Astro.props;
+const posts = await getPosts(section);
 const counts = new Map<string, number>();
 for (const post of posts) counts.set(post.data.category, (counts.get(post.data.category) ?? 0) + 1);
 const filters = [{ value: '', label: 'Tất cả', count: posts.length }, ...[...counts].map(([c, count]) => ({ value: c, label: c, count }))];
 ---
 
-<div class="pl" data-view="list" data-limit={limit}>
+{posts.length === 0 && <p class="text-muted-foreground">Chưa có bài nào.</p>}
+
+<div class="pl" hidden={posts.length === 0} data-view="list" data-limit={limit}>
 	<div class="pl-bar">
 		<div class="pl-filters" role="group" aria-label="Lọc theo chủ đề">
 			{
@@ -45,7 +48,7 @@ const filters = [{ value: '', label: 'Tất cả', count: posts.length }, ...[..
 	<div class="pl-items">
 		{
 			posts.map((post, i) => (
-				<a class="pl-card" href={url(`blog/${post.id}/`)} data-category={post.data.category} hidden={limit !== undefined && i >= limit}>
+				<a class="pl-card" href={url(`${section}/${post.id}/`)} data-category={post.data.category} hidden={limit !== undefined && i >= limit}>
 					<span class="pl-cover">
 						{post.data.cover && <img src={post.data.cover.src} width="400" height="250" alt="" loading="lazy" />}
 					</span>

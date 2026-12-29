@@ -27,6 +27,7 @@ const navigation = [
 	{ title: 'Giới thiệu', href: url('#gioi-thieu') },
 	{ title: 'Kinh nghiệm', href: url('#kinh-nghiem') },
 	{ title: 'Blog', href: url('blog/') },
+	{ title: 'Tool', href: url('tool/') },
 	{ title: 'Docs', href: url('docs/') },
 ];
 
@@ -64,16 +65,16 @@ const round = 'border-border flex size-11 cursor-pointer items-center justify-ce
 			<div class="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
 				<Brand />
 
-				<nav class="site-nav flex gap-1 text-lg max-lg:hidden" aria-label="Chính">
+				<nav class="site-nav flex text-base max-lg:hidden xl:gap-1 xl:text-lg" aria-label="Chính">
 					{navigation.map((item) => (
-						<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class="nav-link rounded-full px-4 py-1.5 font-medium">
+						<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class="nav-link rounded-full px-2.5 py-1.5 font-medium whitespace-nowrap xl:px-4">
 							{item.title}
 						</a>
 					))}
 				</nav>
 
 				<div class="flex items-center gap-3">
-					<a href={url('#lien-he')} class="bg-primary text-primary-foreground rounded-full px-6 py-3 font-medium transition hover:bg-[#172554] max-sm:hidden">
+					<a href={url('#lien-he')} class="bg-primary text-primary-foreground rounded-full px-6 py-3 font-medium whitespace-nowrap transition lg:max-xl:px-4 hover:bg-[#172554] max-sm:hidden">
 						Liên hệ
 					</a>
 					<button id="theme-toggle" type="button" class={round} aria-label="Chuyển chế độ sáng / tối">
@@ -104,6 +105,7 @@ const round = 'border-border flex size-11 cursor-pointer items-center justify-ce
 				<p>© {new Date().getFullYear()} Raymond Truong</p>
 				<nav class="flex flex-wrap gap-x-5 gap-y-1" aria-label="Chân trang">
 					<a href={url('blog/')} class="hover:text-foreground">Blog</a>
+					<a href={url('tool/')} class="hover:text-foreground">Tool</a>
 					<a href={url('docs/')} class="hover:text-foreground">Docs</a>
 					<a href={github} target="_blank" rel="noopener" class="hover:text-foreground">GitHub</a>
 					<a href="#top" class="hover:text-foreground">Lên đầu trang</a>
