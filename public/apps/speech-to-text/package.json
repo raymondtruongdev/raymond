@@ -1,0 +1,11 @@
+{
+  "name": "speech-to-text",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "setup": "sh setup.sh",
+    "start": "python3 -I -m http.server 8790 --bind 127.0.0.1",
+    "transcribe": "node cli.mjs"
+  }
+}

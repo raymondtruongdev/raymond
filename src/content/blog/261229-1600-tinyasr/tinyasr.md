@@ -24,14 +24,14 @@ Kết quả đúng từng chữ, có dấu câu, viết hoa và đổi "chín gi
 
 ## 2. Có gì trong thư viện
 
-- **Hai chế độ:** nhận trực tiếp (chữ hiện dần trong lúc bạn nói) và gỡ băng (chuyển file đã ghi âm thành văn bản). Chế độ gỡ băng chính xác hơn.
+- **Hai chế độ:** nhận trực tiếp (chữ hiện dần trong lúc bạn nói) và chuyển file đã ghi âm thành văn bản. Chế độ xử lý file chính xác hơn.
 - **File dài:** âm thanh được xử lý lần lượt từng đoạn, nên dù bản ghi dài hàng giờ, phần RAM dành cho âm thanh cũng chỉ khoảng 2–3 MiB.
 - **Kết quả dùng được ngay:** văn bản có sẵn dấu câu, viết hoa và mốc thời gian của từng từ. Muốn tự chia đoạn văn thì nạp thêm model `tinypar`, khoảng 700 KB.
 - **Biết lúc nào có người nói:** model Silero VAD phân biệt tiếng nói với khoảng lặng, và một bộ phận khác đoán xem người nói đã dứt câu hay chỉ tạm ngừng.
 - **Đoán ngôn ngữ:** model `tinylid`, khoảng 4 MiB, cho biết đoạn ghi âm đang nói tiếng gì trong số 78 ngôn ngữ.
 - **Gợi ý ngữ cảnh:** bạn có thể cung cấp trước tên cuộc trò chuyện, phần mô tả hoặc chú thích. Khi nghe không chắc, model sẽ ưu tiên các từ xuất hiện trong đó, ví dụ tên riêng.
 
-Theo README, model chiếm khoảng 40–46 MB RAM khi chạy. Bảng dưới là tốc độ gỡ băng do dự án công bố, đo với thiết lập mặc định (`beam=4`). "48 lần" nghĩa là 48 phút âm thanh xử lý xong trong khoảng 1 phút:
+Theo README, model chiếm khoảng 40–46 MB RAM khi chạy. Bảng dưới là tốc độ xử lý file do dự án công bố, đo với thiết lập mặc định (`beam=4`). "48 lần" nghĩa là 48 phút âm thanh xử lý xong trong khoảng 1 phút:
 
 | Thiết bị | Nhanh hơn thời gian thực |
 | :--- | :--- |
@@ -89,7 +89,7 @@ gunzip vi.tzf.gz silero_vad.onnx.gz
 
 Đừng bỏ qua lệnh `gunzip` ở cuối, vì thư viện chỉ đọc được file `.tzf` đã giải nén.
 
-### 4.3. Gỡ băng một đoạn âm thanh
+### 4.3. Chuyển một đoạn âm thanh thành chữ
 
 Đầu vào là âm thanh **mono, 16 kHz, kiểu float** trong khoảng [-1, 1]. Thư viện không tự đọc file mp3, m4a…, nên bạn phải tự giải mã và chuyển âm thanh về định dạng này trước.
 

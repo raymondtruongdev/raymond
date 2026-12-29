@@ -1,5 +1,5 @@
 ---
-title: "Vibe: gỡ băng ghi âm, video ngay trên máy Mac, không cần đẩy file lên mạng"
+title: "Vibe: chuyển ghi âm, video thành chữ ngay trên máy Mac, không cần đẩy file lên mạng"
 description: "Vibe là ứng dụng mã nguồn mở chuyển giọng nói thành văn bản bằng Whisper, chạy offline trên macOS, Windows và Linux. Hướng dẫn cài trên Mac, chọn model và cài thêm phần mềm phụ trợ như Ollama, yt-dlp."
 pubDate: 2026-12-23
 category: 'Open Source'
@@ -14,15 +14,15 @@ cover: ./vibe-giao-dien.png
 
 ## 1. Vibe làm được gì
 
-- Gỡ băng file âm thanh (mp3, wav, m4a, flac, ogg, opus, aac, wma…) và video (mp4, mov, mkv, webm, avi…).
+- Chuyển thành chữ file âm thanh (mp3, wav, m4a, flac, ogg, opus, aac, wma…) và video (mp4, mov, mkv, webm, avi…).
 - Xử lý nhiều file một lượt.
 - Xuất ra SRT, VTT, TXT, HTML, PDF, JSON, DOCX.
 - Ghi âm từ micro hoặc âm thanh hệ thống (ví dụ tiếng cuộc họp online).
-- Dán link video để tải về và gỡ băng.
+- Dán link video để tải về và chuyển thành chữ.
 - Nhận diện người nói (tối đa 8 người).
 - Đọc chính tả toàn hệ thống: giữ phím tắt để nói, thả ra là có chữ.
 - Tóm tắt nội dung bằng Claude, Ollama hoặc API kiểu OpenAI.
-- Ghi âm bằng điện thoại rồi gỡ băng trên máy tính.
+- Ghi âm bằng điện thoại rồi chuyển thành chữ trên máy tính.
 - Có dòng lệnh và HTTP API cho script, AI agent.
 
 ## 2. Cài đặt trên macOS
@@ -80,18 +80,18 @@ Nếu thiếu quyền âm thanh hệ thống, macOS vẫn cho ghi nhưng **file 
 
 ## 3. Phần mềm phụ trợ
 
-Để gỡ băng cơ bản, **bạn không phải cài thêm gì**. Bảng dưới đây cho biết cái nào đã có sẵn, cái nào tuỳ chọn:
+Để chuyển giọng nói thành chữ ở mức cơ bản, **bạn không phải cài thêm gì**. Bảng dưới đây cho biết cái nào đã có sẵn, cái nào tuỳ chọn:
 
 | Thành phần | Cần khi nào | Bạn phải làm gì |
 | :--- | :--- | :--- |
 | ffmpeg | Đọc và chuyển đổi âm thanh, video | Không, đã đóng gói sẵn trong app |
 | BlackHole, Loopback… | Ghi âm thanh hệ thống | Không, Vibe ghi trực tiếp qua quyền của macOS |
-| yt-dlp | Gỡ băng từ link YouTube, Vimeo… | Bấm đồng ý khi Vibe hỏi cài |
+| yt-dlp | Chuyển video từ link YouTube, Vimeo… thành chữ | Bấm đồng ý khi Vibe hỏi cài |
 | Model nhận diện người nói | Bật *Recognize speakers* | Vibe tự tải (~108 MB) |
 | Ollama | Tóm tắt bằng AI chạy trên máy | Tự cài (mục 3.3) |
 | API key Claude hoặc OpenAI | Tóm tắt bằng AI đám mây | Tự tạo key (mục 3.4) |
 
-### 3.1. yt-dlp: gỡ băng từ link
+### 3.1. yt-dlp: lấy chữ từ link video
 
 Chọn *From link*, dán link video. Lần đầu Vibe hỏi có cài [yt-dlp](https://github.com/yt-dlp/yt-dlp) không, đồng ý là app tự tải bản chính thức từ GitHub, có kiểm tra mã SHA-256. Bạn **không cần** `brew install yt-dlp`.
 
@@ -99,7 +99,7 @@ Link bỗng dưng tải lỗi thường là do các trang video đổi cách ho�
 
 ### 3.2. Nhận diện người nói
 
-Bật *Recognize speakers* trong tuỳ chọn gỡ băng, Vibe sẽ tải model Nemotron 3 Diarization. Tính năng này phân biệt được tối đa 8 người, gắn nhãn *Speaker* cho từng câu và bạn có thể đổi tên sau.
+Bật *Recognize speakers* trong phần tuỳ chọn chuyển thành chữ, Vibe sẽ tải model Nemotron 3 Diarization. Tính năng này phân biệt được tối đa 8 người, gắn nhãn *Speaker* cho từng câu và bạn có thể đổi tên sau.
 
 ### 3.3. Ollama: tóm tắt ngay trên máy
 
@@ -128,12 +128,12 @@ Model nhỏ trên máy tóm tắt tiếng Việt có thể chưa mượt. Nếu 
 
 Cũng trong *Settings → AI Assistant*, chọn **Claude** rồi dán key tạo ở [console.anthropic.com](https://console.anthropic.com/settings/keys), hoặc chọn kiểu OpenAI rồi điền *Base URL* và *API Key*.
 
-**Khác biệt cần nhớ:** khi dùng API đám mây, nội dung văn bản đã gỡ băng sẽ được gửi đến nhà cung cấp đó, và bạn trả phí theo lượng dùng.
+**Khác biệt cần nhớ:** khi dùng API đám mây, văn bản nhận được sẽ được gửi đến nhà cung cấp đó, và bạn trả phí theo lượng dùng.
 
 ## 4. Ghi âm và đọc chính tả
 
 - **Ghi cuộc họp:** ở tab *Record*, chọn micro, âm thanh hệ thống hoặc cả hai. Phím tắt toàn cục mặc định là `Cmd+Shift+R`.
-- **Đọc chính tả:** trong *Settings → Dictation*, bật tính năng. Phím mặc định trên Mac là `Option+Space`: giữ để nói, thả ra để Vibe gỡ băng. Kết quả được chép vào clipboard hoặc gõ thẳng tại con trỏ.
+- **Đọc chính tả:** trong *Settings → Dictation*, bật tính năng. Phím mặc định trên Mac là `Option+Space`: giữ để nói, thả ra để Vibe chuyển thành chữ. Kết quả được chép vào clipboard hoặc gõ thẳng tại con trỏ.
 - **Ghi bằng điện thoại:** trong *Settings → Phone*, quét mã QR, không cần cài app trên điện thoại. Âm thanh đi qua máy chủ trung chuyển có mã hoá đầu cuối, và Vibe trên máy tính phải đang mở. Đây là lúc dữ liệu **có** rời khỏi máy.
 
 ## 5. Dòng lệnh và HTTP API
@@ -146,7 +146,7 @@ File chạy nằm trong gói app. Khi có tham số, nó chuyển sang chế đ�
 /Applications/vibe.app/Contents/MacOS/vibe --help
 ```
 
-Gỡ băng một file, truyền đường dẫn model rồi đến file âm thanh:
+Chuyển một file thành chữ, truyền đường dẫn model rồi đến file âm thanh:
 
 ```sh frame="none"
 /Applications/vibe.app/Contents/MacOS/vibe transcribe \
@@ -159,11 +159,11 @@ Gỡ băng một file, truyền đường dẫn model rồi đến file âm than
 
 ### 5.2. HTTP API
 
-Vào *Settings → Agents*, bật API server. Địa chỉ hiện ngay dưới công tắc, và mục *Swagger docs* mở tài liệu API. API tương thích kiểu OpenAI. Cùng trang này có nút cài skill cho Claude Code và Codex, để bạn yêu cầu agent gỡ băng hoặc tóm tắt cuộc họp.
+Vào *Settings → Agents*, bật API server. Địa chỉ hiện ngay dưới công tắc, và mục *Swagger docs* mở tài liệu API. API tương thích kiểu OpenAI. Cùng trang này có nút cài skill cho Claude Code và Codex, để bạn yêu cầu agent chuyển ghi âm thành chữ hoặc tóm tắt cuộc họp.
 
 ## 6. Quyền riêng tư
 
-README ghi "no data ever leaves your device". Điều này đúng với phần gỡ băng, nhưng cần biết thêm:
+README ghi "no data ever leaves your device". Điều này đúng với phần chuyển giọng nói thành chữ, nhưng cần biết thêm:
 
 - Vibe **bật thống kê sử dụng ẩn danh theo mặc định**. Tắt trong *Settings → Privacy → Anonymous analytics*.
 - App vẫn dùng mạng để tải model, tải yt-dlp và kiểm tra bản cập nhật.
@@ -184,10 +184,10 @@ Một số bước nên thử:
 - Tải lại model nếu app báo file hỏng (*Re-download*).
 - Vẫn lỗi thì dùng nút báo lỗi trong app hoặc mở [Issue](https://github.com/thewh1teagle/vibe/issues).
 
-Dữ liệu và model nằm ở `~/Library/Application Support/github.com.thewh1teagle.vibe`. Muốn gỡ sạch thì xoá app trong Applications và thư mục này. Lưu ý thư mục này có thể chứa cả bản gỡ băng của bạn, hãy xuất những gì cần giữ trước khi xoá.
+Dữ liệu và model nằm ở `~/Library/Application Support/github.com.thewh1teagle.vibe`. Muốn gỡ sạch thì xoá app trong Applications và thư mục này. Lưu ý thư mục này có thể chứa cả văn bản đã chuyển từ ghi âm của bạn, hãy xuất những gì cần giữ trước khi xoá.
 
 ## 8. Kết luận
 
-Vibe hợp với người cần gỡ băng họp, phỏng vấn, bài giảng mà không muốn đưa file lên mạng. Trên Mac Apple silicon, chỉ cần kéo file DMG vào Applications là dùng được. Ollama chỉ cần khi bạn muốn có thêm bản tóm tắt chạy hoàn toàn trên máy.
+Vibe hợp với người cần chuyển ghi âm họp, phỏng vấn, bài giảng thành chữ mà không muốn đưa file lên mạng. Trên Mac Apple silicon, chỉ cần kéo file DMG vào Applications là dùng được. Ollama chỉ cần khi bạn muốn có thêm bản tóm tắt chạy hoàn toàn trên máy.
 
 Repo: [github.com/thewh1teagle/vibe](https://github.com/thewh1teagle/vibe) · Ảnh giao diện lấy từ repo của dự án (giấy phép MIT).
