@@ -1,0 +1,50 @@
+---
+// Ghép và tách mã ID 64 bit kiểu Instagram, dùng trong bài về sharding.
+---
+
+<div class="idlab">
+	<strong>Tự tay thử: ghép và tách một mã</strong>
+	<label>Thời điểm (UTC, ISO)<input data-k="t" value="2012-04-23T10:00:00.000Z" /></label>
+	<label>user_id<input data-k="u" value="31341" inputmode="numeric" /></label>
+	<label>Giá trị bộ đếm<input data-k="q" value="5001" inputmode="numeric" /></label>
+	<pre aria-live="polite"></pre>
+	<small>Giả sử có 2.000 shard logic (con số minh họa, không phải của Instagram).</small>
+</div>
+
+<style>
+	.idlab { border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-block: 1.5rem; }
+	.idlab label { display: block; margin-top: 0.75rem; color: var(--muted-foreground); font-size: 0.9rem; }
+	.idlab input { display: block; width: 100%; margin-top: 0.25rem; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--foreground); font-family: monospace; }
+	.idlab pre { margin: 1rem 0 0.5rem; padding: 0; background: none; border: 0; color: var(--foreground); white-space: pre-wrap; word-break: break-all; font-size: 0.85rem; }
+	.idlab small { color: var(--muted-foreground); }
+</style>
+
+<script>
+	const EPOCH = 1314220021721n;
+	const SHARDS = 2000n;
+	document.querySelectorAll('.idlab').forEach((box) => {
+		const out = box.querySelector('pre')!;
+		const value = (k: string) => box.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!.value;
+		const run = () => {
+			try {
+				const ms = Date.parse(value('t'));
+				const user = BigInt(value('u'));
+				const n = BigInt(value('q'));
+				if (Number.isNaN(ms) || BigInt(ms) < EPOCH || user < 0n || n < 0n) throw new Error();
+				const shard = user % SHARDS;
+				const seq = n % 1024n;
+				const id = ((BigInt(ms) - EPOCH) << 23n) | (shard << 10n) | seq;
+				out.textContent = [
+					`shard = ${user} % ${SHARDS} = ${shard}`,
+					`thứ tự = ${n} % 1024 = ${seq}`,
+					`mã = ${id}`,
+					`tách ngược: ${new Date(Number(EPOCH + (id >> 23n))).toISOString()} · shard ${(id >> 10n) & 8191n} · thứ tự ${id & 1023n}`,
+				].join('\n');
+			} catch {
+				out.textContent = 'Nhập thời điểm từ 24/08/2011 trở đi và các số nguyên không âm.';
+			}
+		};
+		box.addEventListener('input', run);
+		run();
+	});
+</script>

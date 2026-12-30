@@ -1,0 +1,276 @@
+---
+title: "Instagram chia Postgres như thế nào để khỏi phải bỏ nó"
+description: "Ghi chép đọc chậm về cách Instagram thời đầu shard PostgreSQL: hàng nghìn schema, bảng tra cứu shard và mã ID 64 bit sinh ngay trong database."
+pubDate: 2026-12-30
+category: 'Backend'
+cover: ./cover.svg
+---
+
+import IdLab from './IdLab.astro';
+
+Bài này viết lại từ video [“Instagram phục vụ 3 tỷ người bằng Postgres kiểu gì?”](https://www.youtube.com/watch?v=3oItwkYo0x8) của kênh Gia Huy Code, đối chiếu với slide gốc [Sharding @ Instagram](https://media.postgresql.org/sfpug/instagram_sfpug.pdf) của Mike Krieger (04/2012). Hình trong bài được vẽ riêng, không chụp từ video. Mời bạn xem video gốc để nghe trọn câu chuyện.
+
+## 01. Bài toán
+
+[▶ 0:00 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=0s)
+
+Câu chuyện quen thuộc của công ty công nghệ là: lớn lên thì bỏ database cũ, đổi sang thứ phức tạp hơn. Instagram đi đường khác. Kho dữ liệu gốc của họ từ đầu là PostgreSQL, và những người dựng nó là hai người làm sản phẩm, gần như không có kinh nghiệm backend.
+
+Ảnh được cất ở kho lưu trữ file. Thứ nằm trong database là *thông tin về ảnh*: ai đăng, lúc nào, bao nhiêu lượt thích. Mỗi ảnh chỉ là một dòng, nhưng nhân lên hàng trăm triệu lần thì câu hỏi trở thành: **làm sao tìm lại đúng dòng đó thật nhanh?**
+
+![File ảnh vào kho file, thông tin ảnh thành một dòng trong database](./hinh/dang-anh.svg)
+
+*Ảnh và thông tin về ảnh đi hai đường. Bài này nói về đường phía dưới.*
+
+Ra mắt tháng 10/2010 trên một máy duy nhất ở Los Angeles, yếu hơn chiếc laptop của Krieger. Ngày đầu có 25.000 người đăng ký. Cuối tuần tải vẫn không giảm, họ chuyển sang Amazon EC2. Krieger ví việc mở rộng như thay toàn bộ phụ tùng xe khi đang chạy 100 dặm/giờ (khoảng 160 km/h).
+
+## 02. Kiến trúc buổi đầu và ba cái hố
+
+[▶ 1:48 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=108s)
+
+Ứng dụng viết bằng Django và để ORM lo gần hết. Postgres được chọn lúc đầu vì PostGIS (dữ liệu vị trí). Cái tiện của ORM cũng là cái bẫy: họ chẳng phải nghĩ kỹ về khóa chính, và về sau phải trả giá.
+
+![Ứng dụng Django nối tới PostgreSQL, Redis và Memcached](./hinh/kien-truc.svg)
+
+*Mỗi công cụ một việc. Chỉ Postgres giữ sự thật.*
+
+Bảng tin được dựng theo kiểu *đẩy lúc ghi*: người dùng 33 đăng ảnh, mã ảnh được chèn vào danh sách của từng người theo dõi. Lúc đọc chỉ việc lấy 20 mục đầu.
+
+```python
+# ghi
+for follower in SMEMBERS followers:33:
+    LPUSH feed:<follower> <media_id>
+# đọc
+LRANGE feed:4 0 20
+```
+
+![Một ảnh mới được đẩy vào bảng tin của từng người theo dõi](./hinh/bang-tin.svg)
+
+*Đẩy lúc ghi: tốn công một lần khi đăng, đổi lại mở bảng tin chỉ việc đọc danh sách có sẵn.*
+
+### Ba vấn đề đầu tiên
+
+| Triệu chứng | Gốc rễ | Cách xử lý |
+| --- | --- | --- |
+| Chậm hơn khả năng thật | Cấu hình mặc định: `work_mem`, `shared_buffers`, `cost_delay` | Chỉnh tham số |
+| Khóa bị giữ vô cớ | Kết nối `idle in transaction` (liên quan Django) | Đóng giao dịch đúng lúc |
+| Quá nhiều kết nối | Mỗi kết nối Postgres là một tiến trình riêng | PgBouncer gom kết nối |
+
+Hình dung PgBouncer như người phục vụ: nhận đơn từ hàng trăm bàn, chuyển vào bếp qua vài cửa cố định. Nhớ nhân vật này, lát nữa nó còn giúp thêm một việc lớn.
+
+![Nhiều kết nối đi qua PgBouncer thành vài kết nối vào Postgres](./hinh/pgbouncer.svg)
+
+*Mỗi kết nối thật là một tiến trình Postgres, nên càng ít càng nhẹ.*
+
+## 03. Bức tường RAM
+
+[▶ 3:05 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=185s)
+
+Database giống thủ thư. Sách hay dùng nằm trên bàn (RAM), lấy ngay được. Còn lại nằm trong kho (đĩa), mỗi lần xuống kho là chậm hơn nhiều lần. Phần dữ liệu “nóng” còn vừa mặt bàn thì mọi thứ còn nhanh. Máy lớn nhất EC2 cho thuê lúc đó chỉ có **68 GB RAM**.
+
+![Dữ liệu hay dùng nằm trên bàn là RAM, phần còn lại trong kho là đĩa](./hinh/ban-va-kho.svg)
+
+*Khi phần dữ liệu nóng không còn vừa mặt bàn, mọi thứ chậm hẳn.*
+
+**Bước 1: tách dọc.** Chuyển bảng ảnh sang database riêng. Django làm việc định tuyến khá gọn:
+
+```python
+def db_for_read(self, model):
+    if app_label == 'photos':
+        return 'photodb'
+```
+
+Phần khó là gỡ các khóa ngoại nối chéo giữa bảng, cùng những đoạn code dùng lẫn lộn `user` và `user_id`. Họ thêm cả bản sao chỉ đọc để chia tải.
+
+Vài tháng sau, riêng database ảnh vượt 60 GB. Không còn gì để tách dọc. Chỉ còn cách **cắt ngang chính cái bảng**: chia các dòng ra nhiều máy, tức sharding.
+
+![Tách dọc chia theo bảng, sharding chia các dòng của một bảng](./hinh/tach-doc-sharding.svg)
+
+*Hai kiểu chia khác nhau ở chỗ lát cắt đi theo hướng nào.*
+
+> **Câu đáng nhớ**
+>
+> Họ từng nghĩ thế nào cũng kịp tuyển người có kinh nghiệm trước khi phải shard. Krieger ghi ngay sau đó: chuyện mở rộng hệ thống không bao giờ diễn ra như vậy.
+
+## 04. Chọn đường
+
+[▶ 4:11 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=251s)
+
+| Phương án | Vì sao không chọn |
+| --- | --- |
+| NoSQL | Lúc đó chưa hệ nào đủ tin cậy để giữ dữ liệu gốc của họ |
+| Proxy sharding của Skype | Thêm một lớp phần mềm phải vận hành (lý do theo video) |
+| Chia theo thời gian | Ảnh mới dồn hết vào một chỗ, đúng nơi nóng nhất (lý do theo video) |
+| **Tự shard trong Postgres** | **Được chọn** |
+
+![Bốn hướng đi, chỉ shard trong Postgres được chọn](./hinh/nga-ba.svg)
+
+*Ngã ba đường của Instagram.*
+
+![Máy chứa ảnh mới nhận phần lớn tải](./hinh/diem-nong.svg)
+
+*Cột là lượng truy cập, chiều cao chỉ để minh họa.*
+
+Ba yêu cầu làm thước đo: (1) ít phức tạp khi vận hành và khi viết code, (2) dễ mở rộng dung lượng, (3) gần như không làm chậm ứng dụng.
+
+## 05. Shard logic bằng schema
+
+[▶ 5:20 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=320s)
+
+Trong Postgres, một database chứa được nhiều **schema**, mỗi schema có bộ bảng riêng. Instagram lấy schema làm đơn vị chia dữ liệu: tạo *hàng nghìn* schema nhỏ ngay từ đầu rồi xếp lên một số ít máy.
+
+![Một database chứa nhiều schema, mỗi schema có bộ bảng giống nhau](./hinh/schema.svg)
+
+*Bảng cùng tên, nằm trong ngăn khác nhau, giữ dữ liệu của những người khác nhau. Tên bảng là ví dụ.*
+
+```python
+# cố định mãi mãi
+shard = user_id % số_shard_logic
+# bảng tra cứu, đổi được
+máy   = SHARD_TO_DB[shard]
+```
+
+![Máy A giữ shard 0 đến 3, máy B giữ shard 4 đến 7](./hinh/shard-2-may.svg)
+
+*Ví dụ thu nhỏ: 8 shard logic trên 2 máy.*
+
+Điểm mấu chốt nằm ở hai tầng ánh xạ. Nếu chia thẳng `user_id % số_máy`, mỗi lần thêm máy là phần lớn dữ liệu đổi chỗ. Ở đây công thức thứ nhất không bao giờ đổi, chỉ bảng tra cứu đổi.
+
+![user 13 thuộc shard 5, shard 5 nằm ở máy B](./hinh/dinh-tuyen.svg)
+
+*Đi tìm ảnh của một người: tính ra shard, tra ra máy. Ví dụ dùng 8 shard.*
+
+### Thêm máy
+
+1. Nhân bản nguyên máy A sang máy C bằng streaming replication (họ khen công cụ `repmgr`).
+2. Sửa bảng tra cứu: shard 2, 3 giờ thuộc C.
+3. Mỗi bên xóa schema không còn thuộc mình. Schema nằm ở file riêng nên xóa gần như không tốn I/O.
+
+![Máy C là bản sao của A, mỗi máy giữ lại hai shard](./hinh/them-may.svg)
+
+*Không chia lại từng dòng, chỉ đổi chủ của cả schema. PgBouncer che việc dời máy, còn cập nhật bảng tra cứu tốn khoảng 30 giây bảo trì.*
+
+Phía ứng dụng, họ bỏ ORM ở các bảng đã shard và viết một lớp truy vấn đơn giản, trong đó `shard_key` (thường là `user_id`) là tham số bắt buộc:
+
+```text
+select(fields, table_name, shard_key, where_statement, where_parameters)
+```
+
+Đa số truy vấn chỉ chạm vài shard trên một hai máy. Nhiều shard trên cùng máy thì gộp bằng `UNION ALL`.
+
+## 06. Mã 64 bit
+
+[▶ 6:55 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=415s)
+
+Một database thì đánh số tăng dần là xong. Hàng nghìn schema tự đếm thì sẽ trùng. Họ cần mã: sắp được theo thời gian mà không phải tra cứu, gọn trong 64 bit, không thêm việc vận hành.
+
+![Tự đếm thì trùng mã, một máy phát số thì nghẽn](./hinh/trung-ma.svg)
+
+*Hai cách đơn giản nhất đều vướng.*
+
+| Ứng viên | Vướng ở đâu |
+| --- | --- |
+| Máy phát số (ticket server) | Mọi lượt ghi phải đi qua một điểm |
+| UUID | 128 bit, bản phổ biến là ngẫu nhiên nên không theo thời gian |
+| Twitter Snowflake | Hợp, nhưng thêm một dịch vụ phải chạy và canh |
+
+Lời giải: database vốn đếm giỏi. Ghép ba mảnh lại ngay trong Postgres.
+
+![Mã 64 bit gồm 41 bit thời gian, 13 bit shard, 10 bit thứ tự](./hinh/64-bit.svg)
+
+*41 bit mili giây tính từ mốc 24/08/2011 dùng được gần 70 năm. 13 bit cho tối đa 8.192 shard. 10 bit cho 1.024 mã mỗi shard mỗi mili giây.*
+
+![Thời gian, số shard và bộ đếm ghép thành một mã](./hinh/ghep-ma.svg)
+
+*Ba nguồn có sẵn trong Postgres, không cần thêm dịch vụ nào.*
+
+```sql
+CREATE OR REPLACE FUNCTION insta5.next_id(OUT result bigint) AS $$
+DECLARE
+    our_epoch  bigint := 1314220021721;
+    seq_id     bigint;
+    now_millis bigint;
+    shard_id   int := 5;          -- mỗi schema một số
+BEGIN
+    SELECT nextval('insta5.table_id_seq') % 1024 INTO seq_id;
+    SELECT FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000) INTO now_millis;
+    result := (now_millis - our_epoch) << 23;   -- 23 = 13 + 10
+    result := result | (shard_id << 10);
+    result := result | (seq_id);
+END;
+$$ LANGUAGE PLPGSQL;
+```
+
+Chiều ngược lại mới hay: nhìn mã là biết ảnh đăng lúc nào và nằm ở shard nào.
+
+```text
+thời_điểm = EPOCH + (id >> 23)
+shard     = (id >> 10) & 8191
+thứ_tự    = id & 1023
+```
+
+> **Chỗ cần cẩn thận khi đọc slide**
+>
+> Slide ghi `shard_id = id ^ ((id >> 23) << 23)`. Phép này giữ lại cả 23 bit thấp, tức gồm cả số thứ tự. Muốn ra đúng số shard phải dịch phải thêm 10 bit, như công thức ở trên.
+
+<IdLab />
+
+Nhược điểm: mã rất to ngay từ tấm ảnh đầu. Đến 04/2012 họ đã tạo hàng trăm triệu mã kiểu này và không gặp sự cố.
+
+## 07. Cái giá phải trả
+
+[▶ 8:23 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=503s)
+
+- Truy vấn quét qua nhiều người dùng, trải nhiều shard, khó và chậm hơn hẳn.
+- Code luôn phải biết mình đang hỏi shard nào.
+- Đổi bảng tra cứu cần một khoảng bảo trì ngắn.
+
+### Bài học từ bảng “ai theo dõi ai”
+
+Database bận, họ lưu thêm một bản song song trong Redis. Kết quả: hai bên lệch nhau, code vá víu chồng chất, đội hỗ trợ khách hàng cũng phải học khái niệm làm mới cache (có hẳn nút “reset redis cache”). Cuối cùng họ thiết kế lại, quay về Postgres với một lớp Memcached rất mỏng, vì Postgres vốn chịu được hàng chục nghìn request.
+
+### Về sau
+
+Phần này lấy theo video, chưa đối chiếu nguồn độc lập.
+
+Tháng 04/2012 Facebook mua Instagram (khoảng 1 tỷ USD, 13 nhân viên). Từ 2013 hệ thống chuyển dần về trung tâm dữ liệu Facebook. Bảng tin và tin nhắn chuyển sang Cassandra thay Redis. Postgres vẫn là một trong hai database chính. Video cũng nêu mốc 3 tỷ người dùng hằng tháng vào tháng 09/2025. Vậy nên đừng đọc thành “một mình Postgres gánh 3 tỷ người”.
+
+## 08. Ngẫm lại
+
+[▶ 9:44 trong video](https://www.youtube.com/watch?v=3oItwkYo0x8&t=584s)
+
+1. **Chưa cần thì đừng shard**, nhưng cũng đừng phóng đại độ khó của nó.
+2. **Đã chia thì chia nhiều hơn số máy**, để lần sau chỉ phải dời, không phải chia lại.
+3. **Để database làm việc nó giỏi**: đếm, sao chép, giữ dữ liệu cho đúng.
+
+### Câu hỏi tự kiểm tra
+
+Phần này soạn thêm, không có trong video. Trả lời trong đầu trước khi mở.
+
+<details>
+<summary>Vì sao user_id % số_máy là lựa chọn tệ?</summary>
+
+Đổi số máy là đổi kết quả của gần như mọi khóa, kéo theo di chuyển dữ liệu hàng loạt.
+
+</details>
+
+<details>
+<summary>Trần của thiết kế này ở đâu?</summary>
+
+Số shard logic cố định từ đầu, nên không thể trải ra nhiều máy hơn số shard. Một người dùng quá lớn vẫn nằm trọn trong một shard.
+
+</details>
+
+<details>
+<summary>Mã có tăng nghiêm ngặt theo thứ tự tạo không?</summary>
+
+Không hẳn. Giữa các mili giây thì theo thời gian, nhưng trong cùng một mili giây thứ tự phụ thuộc số shard trước, rồi mới đến bộ đếm (bộ đếm còn quay vòng sau 1.023). Đồng hồ máy bị chỉnh lùi cũng là rủi ro mà hàm trên không xử lý.
+
+</details>
+
+<details>
+<summary>Dự án của bạn nên chia theo khóa nào?</summary>
+
+Tìm khóa xuất hiện trong phần lớn truy vấn và phân tải đủ đều. Với SaaS thường là `tenant_id`, với mạng xã hội là `user_id`. Truy vấn nào không có khóa đó sẽ là chỗ đau.
+
+</details>
