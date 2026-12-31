@@ -3,7 +3,7 @@ title: "tinyasr: nhận giọng nói 75 ngôn ngữ với model chỉ khoảng 3
 description: "tinyasr là thư viện nhận giọng nói viết bằng Rust, chạy ngay trên điện thoại, máy tính và trình duyệt. Tôi thử tiếng Việt trên bản demo web, đọc số liệu benchmark và những điều cần biết trước khi đưa vào ứng dụng."
 pubDate: 2026-12-29
 category: 'Open Source'
-cover: ./tinyasr-demo-tieng-viet.png
+cover: ./cover.png
 ---
 
 [tinyasr](https://github.com/dkaraush/tinyasr) là **thư viện nhận giọng nói chạy ngay trên thiết bị**, tức là âm thanh được xử lý trên máy của người dùng, không phải gửi lên máy chủ. Mỗi gói model (file AI đã huấn luyện sẵn để nhận giọng nói) chỉ nặng khoảng 30–38 MiB khi tải về. Theo README, tinyasr hỗ trợ 75 ngôn ngữ (tính cả các kiểu chữ khác nhau của cùng một ngôn ngữ), trong đó có tiếng Việt. Thư viện viết bằng Rust, không cần cài kèm thư viện nào khác, chạy được trên điện thoại, máy tính và trình duyệt qua WebAssembly.

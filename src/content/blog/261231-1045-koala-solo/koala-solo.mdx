@@ -1,0 +1,137 @@
+---
+title: "Koala-Solo-52M: text to speech tiếng Anh có ngữ điệu như giao tiếp thật"
+description: "Koala-Solo-52M là model text to speech tiếng Anh của Harry Pham, đọc có ngữ điệu, biết cười, thở dài như người đang nói chuyện. Model nặng 67,7 MB, chạy ngay trên trình duyệt. Nghe thử hai giọng Daisy và Kilo, xem tốc độ đo trên máy tôi, so với Kokoro-35M và những điều cần đọc trước khi dùng thương mại."
+pubDate: 2026-12-31
+category: 'Open Source'
+cover: ./cover.png
+---
+
+import AudioSamples from '../../../components/blog/AudioSamples.astro';
+
+export const files = import.meta.glob('./*.mp3', { eager: true, query: '?url', import: 'default' });
+
+[Koala-Solo-52M](https://huggingface.co/harrypham/koala-solo-52m-en) là **model text to speech (chuyển văn bản thành giọng nói) tiếng Anh, có ngữ điệu như khi giao tiếp thật**. Thay vì đọc đều đều, nó có thể cười, cười khúc khích, thở dài, thốt lên ngạc nhiên hoặc ho ngay trong câu nói. Cả bộ chỉ nặng 67,7 MB, chạy bằng CPU, nên dùng được ngay trong trình duyệt mà không cần máy chủ. Tác giả là Harry Pham (Melipy AI Labs).
+
+Trong bài giới thiệu, tác giả kể rằng khi làm các app học ngoại ngữ thì gặp một thế khó: model nhỏ thì đọc không hay, không cảm xúc; model lớn thì hay nhưng nặng, máy yếu chạy chậm hoặc không chạy được. App học tiếng Anh offline lại cần phản hồi tức thì. Vì vậy tác giả **chưng cất** các model lớn thành model nhỏ rồi chia sẻ lại, "vì tự làm cũng khá mất công".
+
+## 1. Nghe thử
+
+Bốn câu dưới đây là file mẫu của tác giả, tôi chỉ nén từ WAV sang MP3. Daisy là giọng nữ, Kilo là giọng nam.
+
+<AudioSamples
+	files={files}
+	voices={[
+		{ name: 'Daisy', prefix: '' },
+		{ name: 'Kilo', prefix: 'kilo_' },
+	]}
+	samples={[
+		{ key: 'laugh', text: '[laugh] No way! You walked all the way home in the rain?' },
+		{ key: 'chuckle', text: 'You know what, [chuckle] that explanation makes a lot more sense.' },
+		{ key: 'sigh', text: '[sigh] Long day already. Maybe tomorrow will be easier.' },
+		{ key: 'gasp', text: '[gasp] Look at the time! We should head out soon.' },
+	]}
+/>
+
+Muốn thử câu của mình thì mở [bản demo](https://huggingface.co/spaces/harrypham/koala-solo-52m-demo). Gõ câu tiếng Anh, bấm nút để chèn tiếng cười hay tiếng thở dài, chọn giọng rồi bấm **Generate speech**. Lần đầu trang tải khoảng 68 MB, các lần sau trình duyệt dùng lại. Văn bản được xử lý ngay trên máy bạn, không gửi lên máy chủ.
+
+![Bản demo Koala-Solo-52M sau khi đọc xong một câu](./koala-solo-demo.png)
+
+Model hiểu đúng năm thẻ: `[laugh]`, `[chuckle]`, `[sigh]`, `[gasp]` và `[cough]`. Các thẻ khác như `[breath]` không được hỗ trợ. Nút **Try another reading** cho một cách đọc khác của cùng câu đó.
+
+## 2. Nhanh đến mức nào
+
+Tốc độ thường được đo bằng **RTF**: thời gian xử lý chia cho độ dài âm thanh. Càng thấp càng nhanh, dưới 1 là nhanh hơn thời gian thực.
+
+Tôi chạy cả hai bản demo của tác giả trên Mac chip M1 Pro, bằng Chrome chạy ngầm (headless), 4 luồng CPU:
+
+| Demo | Độ dài âm thanh | Thời gian xử lý | RTF |
+| :--- | :--- | :--- | :--- |
+| Koala-Solo-52M | 3,9 giây | 0,9–1,0 giây | 0,24–0,26 |
+| Kokoro-35M | 3,9 giây | 1,1–1,4 giây | 0,29–0,36 |
+
+Tức là chưa đến một giây rưỡi sau khi bấm nút đã có câu nói, chưa tính thời gian tải model lần đầu. Mỗi model tôi chỉ thử vài lần với câu ngắn, nên hãy xem đây là con số tham khảo.
+
+Trên điện thoại, tác giả đo được RTF 0,24–0,25 với Galaxy S22, dùng bốn nhân nhanh. Có hai điểm cần lưu ý: đó là số đo của **bản trước**, khi mới có giọng Daisy, và nếu chỉ chạy trên các nhân chậm thì RTF là 1,18, tức chậm hơn thời gian thực. iPhone và điện thoại giá rẻ chưa được đo.
+
+## 3. Vì sao nhỏ mà vẫn hay
+
+**Chưng cất** (distillation) là cho một model nhỏ học theo kết quả của model lớn. Ở đây "thầy" là [Chatterbox Turbo](https://huggingface.co/ResembleAI/chatterbox-turbo) của Resemble AI. Tác giả cho Chatterbox Turbo đọc hàng chục nghìn câu, lọc bỏ những câu đọc sai hoặc kém chất lượng, rồi huấn luyện một mạng mới, nhỏ hơn, trên số còn lại. Sau đó model được **lượng tử hoá** xuống INT8, tức là lưu các con số bên trong bằng 8 bit để file nhẹ hơn.
+
+| | Koala-Solo-52M | Chatterbox Turbo |
+| :--- | :--- | :--- |
+| Số tham số | 52 triệu | 350 triệu |
+| Dung lượng ONNX 8-bit | 67,7 MB | 1.120 MB |
+| Điểm UTMOS, giọng Daisy | 4,11 | 4,22 |
+| Điểm UTMOS, giọng Kilo | 3,69 | 3,81 |
+| Giọng đọc | 2 giọng cố định | Nhái được giọng từ một đoạn ghi âm ngắn |
+
+UTMOS là điểm độ tự nhiên do máy chấm, thang 1 đến 5. Theo số liệu này, Koala-Solo chỉ kém thầy khoảng 0,1 điểm trong khi nhỏ hơn nhiều lần. Đổi lại, nó bỏ khả năng nhái giọng và chỉ đọc tiếng Anh.
+
+Đây là **số do chính tác giả đo**. Tác giả cũng nói rõ là chưa tổ chức cho người thật nghe và chấm điểm mà không biết trước model nào, nên tai bạn vẫn là thước đo đáng tin nhất.
+
+## 4. Kokoro-35M: chọn cái nào?
+
+Tác giả còn chia sẻ [Kokoro-35M](https://huggingface.co/harrypham/kokoro-35m), bản thu nhỏ của [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), cũng có [demo trên trình duyệt](https://huggingface.co/spaces/harrypham/kokoro-35m-demo). Tên là 35M vì đó là mục tiêu ban đầu, model hoàn thiện có 43,4 triệu tham số.
+
+| | Koala-Solo-52M | Kokoro-35M |
+| :--- | :--- | :--- |
+| Dung lượng model | 67,7 MB | 45,6 MB |
+| Giọng đọc | 2 (1 nữ, 1 nam) | 6 (4 giọng Mỹ, 2 giọng Anh) |
+| Cười, thở dài, ho | Có | Không |
+| Giấy phép | MIT | Apache-2.0 |
+
+- **Chọn Koala-Solo** khi cần giọng có cảm xúc: nhân vật trong game, hội thoại, trợ lý ảo.
+- **Chọn Kokoro-35M** khi cần nhiều giọng, có cả giọng Anh – Anh, để đọc bài và đọc câu mẫu.
+
+Nếu làm app học từ vựng, hãy nghe kỹ các **từ đơn**. Trong bài thử 82 từ của tác giả, máy nhận giọng nói nghe đúng 94% số từ Daisy đọc và 92% với Kilo. Ở Kokoro-35M, giọng `bm_george` đọc từ đơn khá yếu và chính tác giả không dùng giọng này trong app của mình.
+
+## 5. Chạy bằng Python
+
+> Các lệnh dưới đây lấy từ trang model, **tôi chưa chạy thử**. Phần tôi đã thử là bản demo trên trình duyệt.
+
+Tải model về máy bằng công cụ `hf` của Hugging Face:
+
+```sh frame="none"
+pip install -U huggingface_hub
+hf download harrypham/koala-solo-52m-en --local-dir koala-solo
+cd koala-solo
+pip install -r requirements.txt
+```
+
+Tạo file âm thanh:
+
+```sh frame="none"
+python infer.py "[laugh] No way! That actually worked." --out out.wav
+python infer.py "[sigh] Long day already." --voice kilo --out kilo.wav
+```
+
+Hoặc gọi từ code của bạn:
+
+```python
+import soundfile as sf
+from infer import KoalaSolo
+
+tts = KoalaSolo(".", threads=2)
+audio, rate = tts("Good to see you again.", voice="kilo")
+sf.write("kilo.wav", audio, rate)
+```
+
+Không cần cài PyTorch. Muốn đưa vào trang web, bạn có thể tham khảo [mã nguồn bản demo](https://huggingface.co/spaces/harrypham/koala-solo-52m-demo/tree/main), chạy bằng ONNX Runtime Web.
+
+## 6. Những điều cần biết trước khi dùng
+
+**Chưa có tiếng Việt.** Cả hai model chỉ đọc tiếng Anh. Tác giả cho biết đang bổ sung thêm giọng và ngôn ngữ khác, nhưng chưa nói cụ thể là ngôn ngữ nào.
+
+**Quyền sử dụng giọng chưa rõ.** Code và model dùng giấy phép MIT, nhưng Daisy và Kilo học từ hai giọng mẫu đi kèm Chatterbox Turbo. Tác giả không tìm thấy thông tin ai sở hữu hai giọng đó và được dùng đến đâu. Ngoài ra, công cụ căn thời gian dùng lúc huấn luyện có giấy phép phi thương mại (CC BY-NC 4.0), chưa rõ có ảnh hưởng đến model hay không. Nếu làm sản phẩm thu phí, hãy đọc kỹ [phần Rights](https://huggingface.co/harrypham/koala-solo-52m-en#rights-read-before-commercial-use).
+
+**Bản demo dùng giấy phép khác model.** Mã nguồn trang demo là GPL-3.0 vì có dùng eSpeak NG để đọc các từ không có trong từ điển. Sao chép nguyên mã demo vào app đóng thì vướng giấy phép này.
+
+**Kilo nghe kém trong hơn Daisy.** Tác giả ghi thẳng điều này trên trang model. Tiếng cười cũng có độ dài gần như giống nhau mỗi lần, nên dùng dày sẽ dễ thấy lặp.
+
+**Âm thanh không có dấu chìm.** Chatterbox gắn dấu chìm (watermark) để nhận biết giọng tổng hợp, còn Koala-Solo thì không. Tác giả đề nghị báo cho người nghe biết đây là giọng máy, và không dùng để giả giọng hay đánh lừa người khác.
+
+## 7. Kết luận
+
+Koala-Solo-52M đáng thử nếu bạn làm app học tiếng Anh, game hay trợ lý ảo cần giọng đọc có cảm xúc mà vẫn chạy offline. Cách kiểm tra nhanh nhất là mở demo, dán vài câu lấy từ chính app của bạn rồi nghe. Tác giả công bố cả code huấn luyện và các bước làm, nên ai muốn tự chưng cất giọng riêng cũng có chỗ để bắt đầu.
+
+Model: [koala-solo-52m-en](https://huggingface.co/harrypham/koala-solo-52m-en) · Demo: [koala-solo-52m-demo](https://huggingface.co/spaces/harrypham/koala-solo-52m-demo) · File âm thanh mẫu lấy từ trang model (giấy phép MIT).

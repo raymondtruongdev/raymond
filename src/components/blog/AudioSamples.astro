@@ -1,0 +1,74 @@
+---
+// Bảng nghe thử giọng đọc trong bài blog MDX: mỗi hàng một câu, mỗi cột một giọng.
+// File âm thanh nằm trong thư mục bài; bài truyền vào qua `files`:
+//   export const files = import.meta.glob('./*.mp3', { eager: true, query: '?url', import: 'default' });
+//   <AudioSamples files={files} voices={[{ name: 'Daisy', prefix: '' }]} samples={[{ key: 'laugh', text: '…' }]} />
+// Mỗi ô phát file `<prefix><key>.mp3`.
+interface Props {
+	files: Record<string, string>;
+	voices: { name: string; prefix: string }[];
+	samples: { key: string; text: string }[];
+}
+
+const { files, voices, samples } = Astro.props;
+
+function pick(name: string) {
+	const src = files[`./${name}.mp3`];
+	if (!src) throw new Error(`AudioSamples: không tìm thấy file ${name}.mp3`);
+	return src;
+}
+---
+
+<div class="audio-samples">
+	{
+		samples.map(({ key, text }) => (
+			<div class="sample">
+				<p class="sample-text" lang="en">{text}</p>
+				<div class="sample-voices">
+					{voices.map(({ name, prefix }) => (
+						<div class="sample-voice">
+							<span>{name}</span>
+							<audio controls preload="none" src={pick(prefix + key)} aria-label={`${name}: ${text}`} />
+						</div>
+					))}
+				</div>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.audio-samples {
+		margin: 1.5rem 0 2rem;
+		border: 1px solid var(--border);
+		border-radius: 0.75rem;
+		background: var(--card);
+	}
+	.audio-samples .sample {
+		padding: 1rem;
+	}
+	.audio-samples .sample + .sample {
+		border-top: 1px solid var(--border);
+	}
+	.audio-samples .sample-text {
+		margin: 0 0 0.75rem;
+		color: var(--foreground);
+		font-weight: 500;
+	}
+	.audio-samples .sample-voices {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+		gap: 0.75rem 1.25rem;
+	}
+	.audio-samples .sample-voice span {
+		display: block;
+		margin-bottom: 0.3rem;
+		color: var(--muted-foreground);
+		font-size: 0.85rem;
+	}
+	.audio-samples audio {
+		display: block;
+		width: 100%;
+		height: 2.5rem;
+	}
+</style>
